@@ -1,0 +1,126 @@
+package com.argus.riskengine.common.exception;
+
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+import java.sql.SQLException;
+import java.util.HashMap;
+import java.util.Map;
+
+@RestControllerAdvice
+@Slf4j
+public class GlobalExceptionHandler {
+    private static final String STATUS_KEY = "status";
+    private static final String ERROR_KEY = "error";
+    private static final String MESSAGE_KEY = "message";
+
+
+    @ExceptionHandler(BadRequestException.class)
+    public ResponseEntity<Map<String, Object>> handleBadRequestException(BadRequestException ex) {
+        Map<String, Object> errors = new HashMap<>();
+        errors.put(STATUS_KEY, 400);
+        errors.put(ERROR_KEY, "Bad Request");
+        errors.put(MESSAGE_KEY, ex.getMessage());
+        log.warn("User sent bad data system works fine: {}", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                             .body(errors);
+    }
+
+    @ExceptionHandler(InternalServerException.class)
+    public ResponseEntity<Map<String, Object>> handleInternalServerException(InternalServerException ex) {
+        Map<String, Object> errors = new HashMap<>();
+        errors.put(STATUS_KEY, 500);
+        errors.put(ERROR_KEY, "Internal Server Error");
+        errors.put(MESSAGE_KEY, ex.getMessage());
+        log.error("The required service is down: {}", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                             .body(errors);
+    }
+
+    @ExceptionHandler(UserAlreadyExistsException.class)
+    public ResponseEntity<Map<String, Object>> handleUserAlreadyExistException(UserAlreadyExistsException ex) {
+        Map<String, Object> errors = new HashMap<>();
+        errors.put(STATUS_KEY, 409);
+        errors.put(ERROR_KEY, "Conflict");
+        errors.put(MESSAGE_KEY, ex.getMessage());
+        log.warn("User tried to insert an email which already exists: {}", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                             .body(errors);
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<Map<String, Object>> handleDataIntegrityViolationException(DataIntegrityViolationException ex) {
+        Throwable rootCause = ex.getRootCause();
+        if (rootCause != null && rootCause instanceof SQLException sqlException) {
+            if (sqlException.getErrorCode() == 1062) {
+                Map<String, Object> errors = new HashMap<>();
+                errors.put(STATUS_KEY, 409);
+                errors.put(ERROR_KEY, "Conflict Error");
+                errors.put(MESSAGE_KEY, "Conflict Error");
+                log.warn("The data is conflicting with exiting data");
+                return ResponseEntity.status(HttpStatus.CONFLICT)
+                                     .body(errors);
+            }
+        }
+        Map<String, Object> errors = new HashMap<>();
+        errors.put(STATUS_KEY, 500);
+        errors.put(ERROR_KEY, "Data Integrity Violation Error ");
+        errors.put(MESSAGE_KEY, "Data integrity violation");
+        log.error("Data integrity violation exception: {}", ex.getMessage(), ex);
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                             .body(errors);
+    }
+
+    @ExceptionHandler(InvalidCredentialException.class)
+    public ResponseEntity<Map<String, Object>> handleInvalidCredentialException(InvalidCredentialException ex) {
+        Map<String, Object> errors = new HashMap<>();
+        errors.put(STATUS_KEY, 401);
+        errors.put(ERROR_KEY, "Unauthorized");
+        errors.put(MESSAGE_KEY, "Invalid Credentials");
+        log.warn("Authentication failed: {}", ex.getClass()
+                                                .getSimpleName());
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                             .body(errors);
+    }
+
+    @ExceptionHandler(UserNotFoundException.class)
+    public ResponseEntity<Map<String, Object>> handleUserNotFoundException(UserNotFoundException ex) {
+        Map<String, Object> errors = new HashMap<>();
+        errors.put(STATUS_KEY, 404);
+        errors.put(ERROR_KEY, "User Not Found");
+        errors.put(MESSAGE_KEY, ex.getMessage());
+        log.warn("User not found error: {}", ex.getMessage(), ex);
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                             .body(errors);
+    }
+
+
+    @ExceptionHandler(UnauthorizedException.class)
+    public ResponseEntity<Map<String, Object>> handleUnauthorizedException(UnauthorizedException ex) {
+        Map<String, Object> errors = new HashMap<>();
+        errors.put(STATUS_KEY, 401);
+        errors.put(ERROR_KEY, "Unauthorized");
+        errors.put(MESSAGE_KEY, "Invalid or expired credentials");
+        log.warn("Unauthorized Exception: {}", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                             .body(errors);
+    }
+
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<Map<String, Object>> handleGlobalException(Exception ex) {
+        Map<String, Object> errors = new HashMap<>();
+        errors.put(STATUS_KEY, 500);
+        errors.put(ERROR_KEY, "Internal Server Error");
+        errors.put(MESSAGE_KEY, "An unexpected error occurred on our end ");
+        log.error("Unexcepted server error occurred: {}", ex.getMessage(), ex);
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                             .body(errors);
+    }
+
+}
+

@@ -96,3 +96,9 @@ CREATE TABLE eval_runs(id INT AUTO_INCREMENT PRIMARY KEY,run_name VARCHAR(100) N
                       ,CONSTRAINT chk_false_positives CHECK ( false_positives>=0 )
                       ,CONSTRAINT chk_false_negatives CHECK ( false_negatives>=0 )
                       ,CONSTRAINT chk_total_eval_result CHECK ( true_positives+true_negatives+false_positives+false_negatives=total_evaluated));
+
+
+CREATE TABLE refresh_tokens(id INT AUTO_INCREMENT PRIMARY KEY,user_id INT NOT NULL,refresh_token_hash VARCHAR(64) UNIQUE NOT NULL
+                    ,expires_at TIMESTAMP NOT NULL ,revoked Boolean NOT NULL DEFAULT false
+                    ,created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
+                    ,CONSTRAINT fk_refresh_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT );

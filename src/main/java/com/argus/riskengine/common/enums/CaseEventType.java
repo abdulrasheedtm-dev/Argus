@@ -1,0 +1,5 @@
+package com.argus.riskengine.common.enums;
+
+public enum CaseEventType {
+    CASE_CREATED,CASE_ASSIGNED,STATUS_CHANGED,ALERT_LINKED,ALERT_UNLINKED,INVESTIGATION_NOTE,CASE_CLOSED
+}
