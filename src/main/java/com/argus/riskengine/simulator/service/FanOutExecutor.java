@@ -68,4 +68,9 @@ public class FanOutExecutor implements FraudScenarioExecutor<FanOutConfig> {
         }
         return events;
     }
+
+    @Override
+    public Class<FanOutConfig> getConfigurationType() {
+        return FanOutConfig.class;
+    }
 }

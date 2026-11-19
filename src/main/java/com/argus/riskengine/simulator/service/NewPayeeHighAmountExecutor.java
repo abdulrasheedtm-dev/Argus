@@ -44,4 +44,9 @@ public class NewPayeeHighAmountExecutor implements FraudScenarioExecutor<NewPaye
         return Collections.singletonList(eventGenerator.generateEvent(request));
 
     }
+
+    @Override
+    public Class<NewPayeeHighAmountConfig> getConfigurationType() {
+        return NewPayeeHighAmountConfig.class;
+    }
 }

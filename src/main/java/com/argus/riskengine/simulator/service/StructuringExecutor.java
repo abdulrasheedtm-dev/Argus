@@ -103,4 +103,9 @@ public class StructuringExecutor implements FraudScenarioExecutor<StructuringCon
         }
         return events;
     }
+
+    @Override
+    public Class<StructuringConfig> getConfigurationType() {
+        return StructuringConfig.class;
+    }
 }

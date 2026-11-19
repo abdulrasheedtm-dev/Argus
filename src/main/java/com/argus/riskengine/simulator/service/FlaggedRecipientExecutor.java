@@ -51,4 +51,9 @@ public class FlaggedRecipientExecutor implements FraudScenarioExecutor<FlaggedRe
         TransactionEvent event = eventGenerator.generateEvent(request);
         return Collections.singletonList(event);
     }
+
+    @Override
+    public Class<FlaggedRecipientConfig> getConfigurationType() {
+        return FlaggedRecipientConfig.class;
+    }
 }

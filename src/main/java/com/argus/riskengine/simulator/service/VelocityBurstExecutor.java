@@ -56,4 +56,9 @@ public class VelocityBurstExecutor implements FraudScenarioExecutor<VelocityBurs
         }
         return events;
     }
+
+    @Override
+    public Class<VelocityBurstConfig> getConfigurationType() {
+        return VelocityBurstConfig.class;
+    }
 }

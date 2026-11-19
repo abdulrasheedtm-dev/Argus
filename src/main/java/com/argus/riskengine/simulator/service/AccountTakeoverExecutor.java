@@ -65,4 +65,9 @@ public class AccountTakeoverExecutor implements FraudScenarioExecutor<AccountTak
         }
         return events;
     }
+
+    @Override
+    public Class<AccountTakeoverConfig> getConfigurationType() {
+        return AccountTakeoverConfig.class;
+    }
 }

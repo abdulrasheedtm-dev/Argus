@@ -9,4 +9,6 @@ public interface FraudScenarioExecutor<T extends FraudScenarioConfiguration> {
 
     List<TransactionEvent> generateTransactionEvents(T scenario);
 
+    Class<T> getConfigurationType();
+
 }
