@@ -1,20 +1,27 @@
 package com.argus.riskengine.simulator.service;
 
+import com.argus.riskengine.simulator.model.TransactionEvent;
 import com.argus.riskengine.simulator.model.TransactionEventRequest;
+import jakarta.annotation.PreDestroy;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
+import org.springframework.kafka.support.SendResult;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.List;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.ThreadLocalRandom;
 
 @Service
+@Slf4j
 public class NormalTrafficService {
 
     private final KafkaPublisher kafkaPublisher;
@@ -47,11 +54,74 @@ public class NormalTrafficService {
             throw new IllegalArgumentException("Empty registry");
         }
         synchronized (trafficLock) {
+            if (running) {
+                return;
+            }
             running = true;
             long interval = ThreadLocalRandom.current()
                                              .nextLong(argusNormalMinIntervalMs, argusNormalMaxIntervalMs + 1);
             scheduledFuture = threadPoolTaskScheduler.schedule(this::generateAndPublish, Instant.now()
                                                                                                 .plusMillis(interval));
+        }
+    }
+
+    private void generateAndPublish() {
+        CompletableFuture<SendResult<String, TransactionEvent>> eventPublish;
+        TransactionEvent event;
+        try {
+            synchronized (trafficLock) {
+                if (!running) {
+                    return;
+                }
+                List<Integer> accountIds = List.copyOf(accountRegistry.getAllAccountIds());
+                int senderIndex = ThreadLocalRandom.current()
+                                                   .nextInt(accountIds.size());
+                int randomSenderId = accountIds.get(senderIndex);
+                List<Integer> eligibleRecipients = accountRegistry.getEligibleRecipients(randomSenderId);
+                int receiverIndex = ThreadLocalRandom.current()
+                                                     .nextInt(eligibleRecipients.size());
+                int randomReceiver = eligibleRecipients.get(receiverIndex);
+                long randomAmount = ThreadLocalRandom.current()
+                                                     .nextLong(minAmount.longValueExact(), maxAmount.longValueExact() + 1);
+                BigDecimal transformedRandomAmount = BigDecimal.valueOf(randomAmount);
+                TransactionEventRequest request = new TransactionEventRequest(null, null, randomSenderId, randomReceiver, transformedRandomAmount, null, null, null, null, null);
+                event = eventGenerator.generateEvent(request);
+                eventPublish = kafkaPublisher.publishEvent(event);
+            }
+            eventPublish.whenComplete((result, exception) -> {
+                if (exception != null) {
+                    log.error("Normal traffic publication failed:", exception);
+                } else {
+                    log.info("Normal traffic publication acknowledged: {}", event.transactionId());
+                }
+                scheduleNext();
+            });
+        } catch (Exception ex) {
+            log.error("Normal traffic publishing failed:", ex);
+            scheduleNext();
+        }
+    }
+
+    private void scheduleNext() {
+        synchronized (trafficLock) {
+            if (!running) {
+                return;
+            }
+            long interval = ThreadLocalRandom.current()
+                                             .nextLong(argusNormalMinIntervalMs, argusNormalMaxIntervalMs + 1);
+            scheduledFuture = threadPoolTaskScheduler.schedule(this::generateAndPublish, Instant.now()
+                                                                                                .plusMillis(interval));
+        }
+    }
+
+    @PreDestroy
+    public void initiateShutdown() {
+        synchronized (trafficLock) {
+            running = false;
+            if (scheduledFuture != null) {
+                scheduledFuture.cancel(false);
+                scheduledFuture = null;
+            }
         }
     }
 }
