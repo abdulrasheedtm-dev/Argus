@@ -48,3 +48,5 @@ spring:
 argus:
   kafka:
     topic: ${KAFKA_TOPIC}
+  frontend:
+    allowed-origin: ${FRONTEND_URL}

@@ -66,7 +66,7 @@ public class KafkaConsumerConfig {
         return new KafkaTemplate<>(factory);
     }
 
-    @Bean("noramlTemplateProducer")
+    @Bean("normalTemplateProducer")
     public ProducerFactory<String, TransactionEvent> templateFactory(KafkaProperties properties) {
         return new DefaultKafkaProducerFactory<>(properties.buildProducerProperties());
     }

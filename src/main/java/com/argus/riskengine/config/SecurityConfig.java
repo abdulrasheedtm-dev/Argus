@@ -9,14 +9,16 @@ import org.springframework.security.config.annotation.web.configurers.AbstractHt
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.cors.CorsConfigurationSource;
 
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtAuthenticationFilter jwtAuthenticationFilter, ArgusAuthenticationEntryPoint argusAuthenticationEntryPoint, ArgusAccessDeniedHandler argusAccessDeniedHandler) {
-        http.csrf(AbstractHttpConfigurer::disable)
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtAuthenticationFilter jwtAuthenticationFilter, ArgusAuthenticationEntryPoint argusAuthenticationEntryPoint, ArgusAccessDeniedHandler argusAccessDeniedHandler, CorsConfigurationSource corsConfigurationSource) {
+        http.cors(cors -> cors.configurationSource(corsConfigurationSource))
+            .csrf(AbstractHttpConfigurer::disable)
             .formLogin(AbstractHttpConfigurer::disable)
             .httpBasic(AbstractHttpConfigurer::disable)
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -25,6 +27,8 @@ public class SecurityConfig {
                                                .requestMatchers("/api/auth/v1/refresh")
                                                .permitAll()
                                                .requestMatchers("/api/auth/v1/logout")
+                                               .permitAll()
+                                               .requestMatchers("/ws")
                                                .permitAll()
                                                .requestMatchers("/api/users/v1/**")
                                                .hasRole("ADMIN")
