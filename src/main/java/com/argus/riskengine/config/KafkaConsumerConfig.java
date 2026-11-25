@@ -72,7 +72,7 @@ public class KafkaConsumerConfig {
     }
 
     @Bean("normalEventTemplate")
-    public KafkaTemplate<String, TransactionEvent> kafkaTemplate(@Qualifier("noramlTemplateProducer") ProducerFactory<String, TransactionEvent> transactionEventProducerFactory) {
+    public KafkaTemplate<String, TransactionEvent> kafkaTemplate(@Qualifier("normalTemplateProducer") ProducerFactory<String, TransactionEvent> transactionEventProducerFactory) {
         return new KafkaTemplate<>(transactionEventProducerFactory);
     }
 }

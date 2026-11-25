@@ -37,13 +37,21 @@ spring:
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       value-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
       properties:
-        "[ spring.deserializer.value.delegate.class ]": org.springframework.kafka.support.serializer.JacksonJsonDeserializer
+        "[spring.deserializer.value.delegate.class]": org.springframework.kafka.support.serializer.JacksonJsonDeserializer
         "[spring.json.value.default.type]": com.argus.riskengine.simulator.model.TransactionEvent
         "[spring.json.trusted.packages]": com.argus.riskengine.simulator.model
 
   autoconfigure:
     exclude:
       - org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration
+management:
+  endpoint:
+    health:
+      show-details: always
+  endpoints:
+    web:
+      exposure:
+        include: health
 
 argus:
   kafka:
