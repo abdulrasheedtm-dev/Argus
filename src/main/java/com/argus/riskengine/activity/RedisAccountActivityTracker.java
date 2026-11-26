@@ -5,7 +5,7 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.core.io.ClassPathResource;
-import org.springframework.stereotype.Service;
+import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
@@ -19,7 +19,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-@Service
+@Component
 public class RedisAccountActivityTracker implements AccountActivityTracker {
     private final StringRedisTemplate redisTemplate;
     private final ObjectMapper objectMapper;
@@ -112,8 +112,11 @@ public class RedisAccountActivityTracker implements AccountActivityTracker {
         if (result == null || result.size() != 2) {
             throw new IllegalStateException("Unexpected redis script response");
         }
-        Number status = (Number) result.getFirst();
-        String message = String.valueOf(result.get(1));
+        Object statusValue = result.getFirst();
+        String receivedMessage = (String) result.get(1);
+        if (!(statusValue instanceof Number status) || !(receivedMessage instanceof String message)) {
+            throw new IllegalStateException("Invalid redis script response");
+        }
         switch (status.intValue()) {
             case 1 -> {
                 if ("RECORDED".equals(message)) {
