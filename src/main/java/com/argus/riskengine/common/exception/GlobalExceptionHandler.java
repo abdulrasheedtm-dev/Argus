@@ -144,6 +144,17 @@ public class GlobalExceptionHandler {
                              .body(errors);
     }
 
+    @ExceptionHandler(DecisionNotFoundException.class)
+    public ResponseEntity<Map<String, Object>> handleDecisionNotFoundException(DecisionNotFoundException ex) {
+        Map<String, Object> errors = new HashMap<>();
+        errors.put(STATUS_KEY, 404);
+        errors.put(ERROR_KEY, "Decision Not Found");
+        errors.put(MESSAGE_KEY, ex.getMessage());
+        log.warn("Decision not found error: {}", ex.getMessage(), ex);
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                             .body(errors);
+    }
+
     @ExceptionHandler(ConflictException.class)
     public ResponseEntity<Map<String, Object>> handleConflictException(ConflictException ex) {
         Map<String, Object> errors = new HashMap<>();
