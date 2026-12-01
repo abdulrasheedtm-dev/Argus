@@ -30,6 +30,17 @@ public class GlobalExceptionHandler {
                              .body(errors);
     }
 
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<Map<String, Object>> handleIllegalArgumentException(IllegalArgumentException ex) {
+        Map<String, Object> errors = new HashMap<>();
+        errors.put(STATUS_KEY, 400);
+        errors.put(ERROR_KEY, "Bad Request");
+        errors.put(MESSAGE_KEY, ex.getMessage());
+        log.warn("User sent bad data system works fine: {}", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                             .body(errors);
+    }
+
     @ExceptionHandler(InternalServerException.class)
     public ResponseEntity<Map<String, Object>> handleInternalServerException(InternalServerException ex) {
         Map<String, Object> errors = new HashMap<>();
@@ -121,6 +132,29 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
                              .body(errors);
     }
+
+    @ExceptionHandler(RuleNotFoundException.class)
+    public ResponseEntity<Map<String, Object>> handleRuleNotFoundException(RuleNotFoundException ex) {
+        Map<String, Object> errors = new HashMap<>();
+        errors.put(STATUS_KEY, 404);
+        errors.put(ERROR_KEY, "Rule Not Found");
+        errors.put(MESSAGE_KEY, ex.getMessage());
+        log.warn("Rule not found error: {}", ex.getMessage(), ex);
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                             .body(errors);
+    }
+
+    @ExceptionHandler(ConflictException.class)
+    public ResponseEntity<Map<String, Object>> handleConflictException(ConflictException ex) {
+        Map<String, Object> errors = new HashMap<>();
+        errors.put(STATUS_KEY, 409);
+        errors.put(ERROR_KEY, "Conflict");
+        errors.put(MESSAGE_KEY, ex.getMessage());
+        log.warn("Conflict Error: {}", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                             .body(errors);
+    }
+
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Map<String, Object>> handleGlobalException(Exception ex) {

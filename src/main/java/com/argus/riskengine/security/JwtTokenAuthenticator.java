@@ -36,13 +36,13 @@ public class JwtTokenAuthenticator {
                            .build()
                            .parseSignedClaims(token)
                            .getPayload();
-        String userId = claim.getSubject();
+        Integer userId = Integer.valueOf(claim.getSubject());
         String role = claim.get("role", String.class);
         Date expiry = claim.getExpiration();
         if (expiry == null) {
             throw new IllegalArgumentException("Invalid Credentials");
         }
-        if (!StringUtils.hasText(userId)) {
+        if (userId <= 0) {
             throw new IllegalArgumentException("Invalid Credentials");
         }
         if (!StringUtils.hasText(role)) {

@@ -3,6 +3,7 @@ package com.argus.riskengine.config;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -14,6 +15,9 @@ import org.springframework.web.cors.CorsConfigurationSource;
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
+
+    private static final String ADMIN = "ADMIN";
+    private static final String RULE_MANAGER = "RULE_MANAGER";
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtAuthenticationFilter jwtAuthenticationFilter, ArgusAuthenticationEntryPoint argusAuthenticationEntryPoint, ArgusAccessDeniedHandler argusAccessDeniedHandler, CorsConfigurationSource corsConfigurationSource) {
@@ -31,7 +35,15 @@ public class SecurityConfig {
                                                .requestMatchers("/ws")
                                                .permitAll()
                                                .requestMatchers("/api/users/v1/**")
-                                               .hasRole("ADMIN")
+                                               .hasRole(ADMIN)
+                                               .requestMatchers(HttpMethod.POST, "/api/rules/v1")
+                                               .hasAnyRole(RULE_MANAGER, ADMIN)
+                                               .requestMatchers(HttpMethod.PUT, "/api/rules/v1/**")
+                                               .hasAnyRole(RULE_MANAGER, ADMIN)
+                                               .requestMatchers(HttpMethod.PATCH, "/api/rules/v1/**")
+                                               .hasAnyRole(RULE_MANAGER, ADMIN)
+                                               .requestMatchers(HttpMethod.GET, "/api/rules/v1/**")
+                                               .authenticated()
                                                .anyRequest()
                                                .authenticated())
             .exceptionHandling(exception -> exception.authenticationEntryPoint(argusAuthenticationEntryPoint)
