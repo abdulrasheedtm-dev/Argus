@@ -18,6 +18,7 @@ public class SecurityConfig {
 
     private static final String ADMIN = "ADMIN";
     private static final String RULE_MANAGER = "RULE_MANAGER";
+    private static final String ANALYST = "ANALYST";
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtAuthenticationFilter jwtAuthenticationFilter, ArgusAuthenticationEntryPoint argusAuthenticationEntryPoint, ArgusAccessDeniedHandler argusAccessDeniedHandler, CorsConfigurationSource corsConfigurationSource) {
@@ -42,6 +43,10 @@ public class SecurityConfig {
                                                .hasAnyRole(RULE_MANAGER, ADMIN)
                                                .requestMatchers(HttpMethod.PATCH, "/api/rules/v1/**")
                                                .hasAnyRole(RULE_MANAGER, ADMIN)
+                                               .requestMatchers(HttpMethod.PATCH, "/api/alerts/v1/*/status")
+                                               .hasAnyRole(ADMIN, ANALYST)
+                                               .requestMatchers(HttpMethod.GET, "/api/alerts/v1/**")
+                                               .hasAnyRole(ADMIN, ANALYST, RULE_MANAGER)
                                                .requestMatchers(HttpMethod.GET, "/api/rules/v1/**")
                                                .authenticated()
                                                .anyRequest()
