@@ -155,6 +155,17 @@ public class GlobalExceptionHandler {
                              .body(errors);
     }
 
+    @ExceptionHandler(CaseNotFoundException.class)
+    public ResponseEntity<Map<String, Object>> handleCaseNotFoundException(CaseNotFoundException ex) {
+        Map<String, Object> errors = new HashMap<>();
+        errors.put(STATUS_KEY, 404);
+        errors.put(ERROR_KEY, "Case Not Found");
+        errors.put(MESSAGE_KEY, ex.getMessage());
+        log.warn("Case not found error: {}", ex.getMessage(), ex);
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                             .body(errors);
+    }
+
     @ExceptionHandler(DecisionNotFoundException.class)
     public ResponseEntity<Map<String, Object>> handleDecisionNotFoundException(DecisionNotFoundException ex) {
         Map<String, Object> errors = new HashMap<>();
