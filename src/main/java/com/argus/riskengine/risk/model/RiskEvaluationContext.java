@@ -7,10 +7,11 @@ import com.argus.riskengine.simulator.model.TransactionEvent;
 
 public record RiskEvaluationContext(TransactionEvent transaction, AccountActivitySnapshot accountActivity,
                                     AccountRelationshipSnapshot relationshipActivity,
-                                    AccountSecurityActivitySnapshot securityActivity) {
+                                    AccountSecurityActivitySnapshot securityActivity,
+                                    AccountActivitySnapshot recipientActivity) {
 
     public RiskEvaluationContext {
-        if (transaction == null || accountActivity == null || relationshipActivity == null || securityActivity == null) {
+        if (transaction == null || accountActivity == null || relationshipActivity == null || securityActivity == null || recipientActivity == null) {
             throw new IllegalArgumentException("Evaluation context cannot be null");
         }
     }
