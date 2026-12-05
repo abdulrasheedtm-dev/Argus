@@ -1,5 +1,6 @@
 package com.argus.riskengine.activity;
 
+import com.argus.riskengine.common.exception.DuplicateTransactionException;
 import com.argus.riskengine.simulator.model.TransactionEvent;
 import org.springframework.dao.DataAccessException;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -125,7 +126,7 @@ public class RedisAccountActivityTracker implements AccountActivityTracker {
             }
             case 0 -> {
                 if ("DUPLICATE".equals(message)) {
-                    throw new IllegalArgumentException("Duplicate transaction");
+                    throw new DuplicateTransactionException("Duplicate transaction");
                 }
             }
             case -1 -> {
