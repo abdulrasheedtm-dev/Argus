@@ -6,6 +6,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
 
 public interface CaseEventRepository extends JpaRepository<CaseEventEntity, Integer> {
-    List<CaseEventEntity> findAllByCase_idOrderByCreatedAtAscIdAsc(Integer caseId);
+    List<CaseEventEntity> findAllByCaseEntity_idOrderByCreatedAtAscIdAsc(Integer caseId);
 
 }

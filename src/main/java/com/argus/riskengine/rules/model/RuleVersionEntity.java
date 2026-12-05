@@ -6,6 +6,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import tools.jackson.databind.JsonNode;
 
 import java.time.LocalDateTime;
@@ -24,6 +26,7 @@ public class RuleVersionEntity {
     private RuleEntity rule;
     @Column(name = "version", nullable = false, updatable = false)
     private Integer version;
+    @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "configuration", nullable = false, updatable = false, columnDefinition = "json")
     private JsonNode configuration;
     @JoinColumn(name = "created_by", nullable = false, updatable = false)

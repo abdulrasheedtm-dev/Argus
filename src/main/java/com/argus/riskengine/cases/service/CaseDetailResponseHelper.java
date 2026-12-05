@@ -26,9 +26,9 @@ public class CaseDetailResponseHelper {
     }
 
     public CaseDetailResponse createResponse(Integer caseId, CaseEntity caseEntity) {
-        List<CaseAlertEntity> caseAlertEntities = caseAlertRepository.findByCase_id(caseId);
+        List<CaseAlertEntity> caseAlertEntities = caseAlertRepository.findByCaseEntity_id(caseId);
         List<AlertEntity> alertEntities = new ArrayList<>();
-        List<CaseEventEntity> caseEventEntities = caseEventRepository.findAllByCase_idOrderByCreatedAtAscIdAsc(caseId);
+        List<CaseEventEntity> caseEventEntities = caseEventRepository.findAllByCaseEntity_idOrderByCreatedAtAscIdAsc(caseId);
         for (CaseAlertEntity caseAlertEntity : caseAlertEntities) {
             alertEntities.add(caseAlertEntity.getAlert());
         }

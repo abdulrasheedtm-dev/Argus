@@ -20,7 +20,7 @@ public class StructuringExecutor implements FraudScenarioExecutor<StructuringCon
     private final BigDecimal maxAmount;
     private final SimulatorAccountRegistry simulatorAccountRegistry;
 
-    public StructuringExecutor(TransactionEventGenerator eventGenerator, @Value("${SIMULATOR_MIN_AMOUNT}") BigDecimal minAmount, @Value("${SIMULATOR_MAX_AMOUNT}") BigDecimal maxAmount, SimulatorAccountRegistry simulatorAccountRegistry) {
+    public StructuringExecutor(TransactionEventGenerator eventGenerator, @Value("${SIMULATOR_MIN_AMOUNT}") BigDecimal minAmount, @Value("${SIMULATOR_FRAUD_MAX_AMOUNT}") BigDecimal maxAmount, SimulatorAccountRegistry simulatorAccountRegistry) {
         this.eventGenerator = eventGenerator;
         this.minAmount = minAmount;
         this.maxAmount = maxAmount;

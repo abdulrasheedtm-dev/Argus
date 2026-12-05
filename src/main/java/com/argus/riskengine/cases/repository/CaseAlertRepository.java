@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Optional;
 
 public interface CaseAlertRepository extends JpaRepository<CaseAlertEntity, Integer> {
-    List<CaseAlertEntity> findByCase_id(Integer id);
+    List<CaseAlertEntity> findByCaseEntity_id(Integer id);
 
     Optional<CaseAlertEntity> findByAlert_id(Integer id);
 

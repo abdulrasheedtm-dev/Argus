@@ -27,7 +27,7 @@ public class RuleEntity {
     @Column(name = "enabled", nullable = false, updatable = true)
     private boolean enabled = true;
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumns({@JoinColumn(name = "id", referencedColumnName = "rule_id", insertable = false, updatable = false), @JoinColumn(name = "active_version_id", referencedColumnName = "id", nullable = true)})
+    @JoinColumns({@JoinColumn(name = "id", referencedColumnName = "rule_id", insertable = false, updatable = false), @JoinColumn(name = "active_version_id", referencedColumnName = "id", nullable = true, updatable = false, insertable = false)})
     private RuleVersionEntity activeVersion;
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)

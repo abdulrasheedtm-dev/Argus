@@ -5,6 +5,8 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import tools.jackson.databind.JsonNode;
 
 @Entity
@@ -26,6 +28,7 @@ public class DecisionRuleResultEntity {
     private boolean triggered;
     @Column(name = "contribution_score", updatable = false, nullable = false)
     private Integer contributionScore;
+    @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "evaluation_details", updatable = false, nullable = false, columnDefinition = "json")
     private JsonNode evaluationDetails;
 

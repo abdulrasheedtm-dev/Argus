@@ -10,4 +10,6 @@ public interface UserRepository extends JpaRepository<UserEntity, Integer> {
     Optional<UserEntity> findByEmail(String email);
 
     boolean existsByRole(UserRole role);
+
+    Optional<UserEntity> findFirstByRoleOrderByIdAsc(UserRole role);
 }

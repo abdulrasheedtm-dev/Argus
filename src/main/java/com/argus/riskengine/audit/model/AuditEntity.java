@@ -5,6 +5,8 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import tools.jackson.databind.JsonNode;
 
 import java.time.LocalDateTime;
@@ -27,6 +29,7 @@ public class AuditEntity {
     private String entityType;
     @Column(name = "entity_id", updatable = false, nullable = false)
     private String entityId;
+    @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "details", updatable = false, nullable = false, columnDefinition = "json")
     private JsonNode details;
     @Column(name = "ip_address", updatable = false)

@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import java.util.Locale;
+import java.util.Optional;
 
 @Service
 public class BootstrapAdminService {
@@ -26,13 +27,14 @@ public class BootstrapAdminService {
     }
 
     @Transactional
-    public void initializeAdmin() {
+    public Integer initializeAdmin() {
+        Optional<UserEntity> existingCheck = userRepository.findFirstByRoleOrderByIdAsc(UserRole.ADMIN);
+        if (existingCheck.isPresent()) {
+            return existingCheck.get()
+                                .getId();
+        }
         if (!StringUtils.hasText(email) || !StringUtils.hasText(password)) {
             throw new IllegalStateException("Bootstrap credentials are required");
-        }
-        boolean isExists = userRepository.existsByRole(UserRole.ADMIN);
-        if (isExists) {
-            return;
         }
         String normalizedEmail = email.trim()
                                       .toLowerCase(Locale.ROOT);
@@ -41,6 +43,7 @@ public class BootstrapAdminService {
         user.setPassword(passwordEncoder.encode(password));
         user.setRole(UserRole.ADMIN);
         user.setAccountStatus(true);
-        userRepository.save(user);
+        userRepository.saveAndFlush(user);
+        return user.getId();
     }
 }

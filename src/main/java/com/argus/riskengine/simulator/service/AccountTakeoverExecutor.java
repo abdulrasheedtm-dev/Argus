@@ -24,7 +24,7 @@ public class AccountTakeoverExecutor implements FraudScenarioExecutor<AccountTak
     private final SimulatorAccountRegistry simulatorAccountRegistry;
     private final AccountProfileRegistry registry;
 
-    public AccountTakeoverExecutor(TransactionEventGenerator eventGenerator, @Value("${SIMULATOR_MIN_AMOUNT}") BigDecimal minAmount, @Value("${SIMULATOR_MAX_AMOUNT}") BigDecimal maxAmount, SimulatorAccountRegistry simulatorAccountRegistry, AccountProfileRegistry registry) {
+    public AccountTakeoverExecutor(TransactionEventGenerator eventGenerator, @Value("${SIMULATOR_MIN_AMOUNT}") BigDecimal minAmount, @Value("${SIMULATOR_FRAUD_MAX_AMOUNT}") BigDecimal maxAmount, SimulatorAccountRegistry simulatorAccountRegistry, AccountProfileRegistry registry) {
         this.eventGenerator = eventGenerator;
         this.minAmount = minAmount;
         this.maxAmount = maxAmount;

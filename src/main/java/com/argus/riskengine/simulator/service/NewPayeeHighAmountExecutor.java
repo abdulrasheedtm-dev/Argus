@@ -19,7 +19,7 @@ public class NewPayeeHighAmountExecutor implements FraudScenarioExecutor<NewPaye
     private final SimulatorAccountRegistry simulatorAccountRegistry;
     private final BigDecimal highAmountThreshold;
 
-    public NewPayeeHighAmountExecutor(TransactionEventGenerator eventGenerator, @Value("${SIMULATOR_MAX_AMOUNT}") BigDecimal maxAmount, SimulatorAccountRegistry simulatorAccountRegistry, @Value("${SIMULATOR_HIGH_AMOUNT_THRESHOLD}") BigDecimal highAmountThreshold) {
+    public NewPayeeHighAmountExecutor(TransactionEventGenerator eventGenerator, @Value("${SIMULATOR_FRAUD_MAX_AMOUNT}") BigDecimal maxAmount, SimulatorAccountRegistry simulatorAccountRegistry, @Value("${SIMULATOR_HIGH_AMOUNT_THRESHOLD}") BigDecimal highAmountThreshold) {
         this.eventGenerator = eventGenerator;
         this.maxAmount = maxAmount;
         this.simulatorAccountRegistry = simulatorAccountRegistry;

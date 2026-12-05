@@ -58,3 +58,8 @@ argus:
     topic: ${KAFKA_TOPIC}
   frontend:
     allowed-origin: ${FRONTEND_URL}
+  decision:
+    review-threshold: 40
+    block-threshold: 70
+    default-window-seconds: 3600
+    max-window-seconds: 82800

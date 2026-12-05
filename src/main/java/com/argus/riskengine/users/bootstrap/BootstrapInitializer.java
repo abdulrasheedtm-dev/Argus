@@ -12,18 +12,21 @@ public class BootstrapInitializer implements ApplicationRunner {
     private final BootstrapAdminService bootstrapAdminService;
     private final SimulatorAccountRegistry simulatorAccountRegistry;
     private final FlaggedRecipientRegistry flaggedRecipientRegistry;
+    private final DefaultRuleSeeder defaultRuleSeeder;
 
-    public BootstrapInitializer(BootstrapAdminService bootstrapAdminService, SimulatorAccountRegistry simulatorAccountRegistry, FlaggedRecipientRegistry flaggedRecipientRegistry) {
+    public BootstrapInitializer(BootstrapAdminService bootstrapAdminService, SimulatorAccountRegistry simulatorAccountRegistry, FlaggedRecipientRegistry flaggedRecipientRegistry, DefaultRuleSeeder defaultRuleSeeder) {
         this.bootstrapAdminService = bootstrapAdminService;
         this.simulatorAccountRegistry = simulatorAccountRegistry;
         this.flaggedRecipientRegistry = flaggedRecipientRegistry;
+        this.defaultRuleSeeder = defaultRuleSeeder;
     }
 
     @Override
     public void run(ApplicationArguments args) {
-
+        String ipAddress = "127.0.0.1";
         simulatorAccountRegistry.initializeRegistry();
         flaggedRecipientRegistry.initializeRegistry();
-        bootstrapAdminService.initializeAdmin();
+        Integer userId = bootstrapAdminService.initializeAdmin();
+        defaultRuleSeeder.injectSeed(userId, ipAddress);
     }
 }
