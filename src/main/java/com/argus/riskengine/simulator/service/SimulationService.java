@@ -1,7 +1,9 @@
 package com.argus.riskengine.simulator.service;
 
+import com.argus.riskengine.common.enums.ActualOutcome;
 import com.argus.riskengine.common.exception.BadRequestException;
 import com.argus.riskengine.common.exception.ServiceUnavailableException;
+import com.argus.riskengine.simulator.labelstore.SimulatorLabelStore;
 import com.argus.riskengine.simulator.model.FraudScenarioConfiguration;
 import com.argus.riskengine.simulator.model.SimulationStatus;
 import com.argus.riskengine.simulator.model.TransactionEvent;
@@ -12,10 +14,13 @@ import org.springframework.kafka.support.SendResult;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ScheduledFuture;
 
@@ -29,14 +34,16 @@ public class SimulationService {
     private final ThreadPoolTaskExecutor threadPoolTaskExecutor;
     private final ThreadPoolTaskScheduler threadPoolTaskScheduler;
     private final Object simulationLock = new Object();
+    private final SimulatorLabelStore simulatorLabelStore;
     private ScheduledFuture<?> scheduledFuture;
 
-    public SimulationService(SimulationState simulationState, ScenarioExecutorRegistry executorRegistry, KafkaPublisher kafkaPublisher, @Qualifier("simulatorTaskExecutor") ThreadPoolTaskExecutor threadPoolTaskExecutor, @Qualifier("simulatorTaskScheduler") ThreadPoolTaskScheduler threadPoolTaskScheduler) {
+    public SimulationService(SimulationState simulationState, ScenarioExecutorRegistry executorRegistry, KafkaPublisher kafkaPublisher, @Qualifier("simulatorTaskExecutor") ThreadPoolTaskExecutor threadPoolTaskExecutor, @Qualifier("simulatorTaskScheduler") ThreadPoolTaskScheduler threadPoolTaskScheduler, SimulatorLabelStore simulatorLabelStore) {
         this.kafkaPublisher = kafkaPublisher;
         this.simulationState = simulationState;
         this.executorRegistry = executorRegistry;
         this.threadPoolTaskExecutor = threadPoolTaskExecutor;
         this.threadPoolTaskScheduler = threadPoolTaskScheduler;
+        this.simulatorLabelStore = simulatorLabelStore;
     }
 
     public void startSimulation(FraudScenarioConfiguration scenarioConfiguration) {
@@ -59,6 +66,16 @@ public class SimulationService {
                     if (generatedEvents.size() > 100) {
                         throw new BadRequestException("A simulation cannot contain more than 100 events");
                     }
+                    Set<String> transactionId = new HashSet<>();
+                    for (TransactionEvent transactionEvent : generatedEvents) {
+                        if (transactionEvent.transactionId() == null || !StringUtils.hasText(transactionEvent.transactionId()) || transactionEvent.timestamp() == null) {
+                            throw new IllegalStateException("Unexpected result from generator");
+                        }
+                        if (!transactionId.add(transactionEvent.transactionId()
+                                                               .trim())) {
+                            throw new IllegalStateException("Duplicate events");
+                        }
+                    }
                     Instant simulationStartTime = Instant.now();
                     publishEvent(generatedEvents.getFirst(), 0, generatedEvents, simulationStartTime);
                 } catch (Exception ex) {
@@ -79,6 +96,7 @@ public class SimulationService {
                 if (simulationState.getStatus() != SimulationStatus.RUNNING) {
                     return;
                 }
+                simulatorLabelStore.storeLabel(event.transactionId(), ActualOutcome.FRAUD);
                 publishedEvent = kafkaPublisher.publishEvent(event);
             }
             publishedEvent.whenComplete((result, exception) -> {

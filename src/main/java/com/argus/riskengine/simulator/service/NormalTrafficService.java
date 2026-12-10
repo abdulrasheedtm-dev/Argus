@@ -1,5 +1,7 @@
 package com.argus.riskengine.simulator.service;
 
+import com.argus.riskengine.common.enums.ActualOutcome;
+import com.argus.riskengine.simulator.labelstore.SimulatorLabelStore;
 import com.argus.riskengine.simulator.model.TransactionEvent;
 import com.argus.riskengine.simulator.model.TransactionEventRequest;
 import jakarta.annotation.PreDestroy;
@@ -33,10 +35,11 @@ public class NormalTrafficService {
     private final Object trafficLock = new Object();
     private final long argusNormalMinIntervalMs;
     private final long argusNormalMaxIntervalMs;
+    private final SimulatorLabelStore simulatorLabelStore;
     private volatile boolean running;
     private ScheduledFuture<?> scheduledFuture;
 
-    public NormalTrafficService(KafkaPublisher kafkaPublisher, @Qualifier("normalTrafficTaskScheduler") ThreadPoolTaskScheduler threadPoolTaskScheduler, SimulatorAccountRegistry accountRegistry, TransactionEventGenerator eventGenerator, @Value("${SIMULATOR_MIN_AMOUNT}") BigDecimal minAmount, @Value("${SIMULATOR_MAX_AMOUNT}") BigDecimal maxAmount, @Value("${ARGUS_SIMULATOR_NORMAL_MIN_INTERVAL_MS}") long argusNormalMinIntervalMs, @Value("${ARGUS_SIMULATOR_NORMAL_MAX_INTERVAL_MS}") long argusNormalMaxIntervalMs) {
+    public NormalTrafficService(KafkaPublisher kafkaPublisher, @Qualifier("normalTrafficTaskScheduler") ThreadPoolTaskScheduler threadPoolTaskScheduler, SimulatorAccountRegistry accountRegistry, TransactionEventGenerator eventGenerator, @Value("${SIMULATOR_MIN_AMOUNT}") BigDecimal minAmount, @Value("${SIMULATOR_MAX_AMOUNT}") BigDecimal maxAmount, @Value("${ARGUS_SIMULATOR_NORMAL_MIN_INTERVAL_MS}") long argusNormalMinIntervalMs, @Value("${ARGUS_SIMULATOR_NORMAL_MAX_INTERVAL_MS}") long argusNormalMaxIntervalMs, SimulatorLabelStore simulatorLabelStore) {
         this.kafkaPublisher = kafkaPublisher;
         this.threadPoolTaskScheduler = threadPoolTaskScheduler;
         this.accountRegistry = accountRegistry;
@@ -45,6 +48,7 @@ public class NormalTrafficService {
         this.maxAmount = maxAmount;
         this.argusNormalMinIntervalMs = argusNormalMinIntervalMs;
         this.argusNormalMaxIntervalMs = argusNormalMaxIntervalMs;
+        this.simulatorLabelStore = simulatorLabelStore;
     }
 
     @EventListener(ApplicationReadyEvent.class)
@@ -86,6 +90,7 @@ public class NormalTrafficService {
                 BigDecimal transformedRandomAmount = BigDecimal.valueOf(randomAmount);
                 TransactionEventRequest request = new TransactionEventRequest(null, null, randomSenderId, randomReceiver, transformedRandomAmount, null, null, null, null, null);
                 event = eventGenerator.generateEvent(request);
+                simulatorLabelStore.storeLabel(event.transactionId(), ActualOutcome.LEGITIMATE);
                 eventPublish = kafkaPublisher.publishEvent(event);
             }
             eventPublish.whenComplete((result, exception) -> {
