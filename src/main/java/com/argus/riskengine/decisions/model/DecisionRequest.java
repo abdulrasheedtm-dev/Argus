@@ -5,10 +5,10 @@ import org.springframework.util.StringUtils;
 import tools.jackson.databind.JsonNode;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 public record DecisionRequest(String sourceSystem, String transactionId, String senderId, String receiverId,
-                              BigDecimal amount, String currency, LocalDateTime transactionTimestamp, Integer riskScore,
+                              BigDecimal amount, String currency, Instant transactionTimestamp, Integer riskScore,
                               DecisionOutcome decision, JsonNode decisionReasons) {
     public DecisionRequest {
         if (!StringUtils.hasText(sourceSystem) || !StringUtils.hasText(transactionId) || !StringUtils.hasText(senderId) || !StringUtils.hasText(receiverId) || !StringUtils.hasText(currency)) {

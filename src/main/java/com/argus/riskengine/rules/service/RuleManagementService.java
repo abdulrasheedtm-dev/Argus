@@ -74,8 +74,8 @@ public class RuleManagementService {
         ruleVersion.setVersion(1);
         ruleVersion.setConfiguration(request.configuration()
                                             .deepCopy());
-        ruleVersionRepository.save(ruleVersion);
-        ruleEntity.setActiveVersion(ruleVersion);
+        ruleVersion = ruleVersionRepository.save(ruleVersion);
+        ruleEntity.setActiveVersionId(ruleVersion.getId());
         ObjectNode details = objectMapper.createObjectNode();
         details.put("ruleCode", ruleEntity.getRuleCode());
         details.put("ruleName", ruleEntity.getRuleName());
@@ -122,8 +122,8 @@ public class RuleManagementService {
         newRuleVersion.setRule(existingRule);
         newRuleVersion.setVersion(nextVersion);
         newRuleVersion.setCreatedBy(userEntity);
-        ruleVersionRepository.save(newRuleVersion);
-        existingRule.setActiveVersion(newRuleVersion);
+        newRuleVersion = ruleVersionRepository.save(newRuleVersion);
+        existingRule.setActiveVersionId(newRuleVersion.getId());
         ObjectNode details = objectMapper.createObjectNode();
         details.put("ruleCode", existingRule.getRuleCode());
         details.put("ruleName", existingRule.getRuleName());

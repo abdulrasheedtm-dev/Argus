@@ -68,7 +68,7 @@ public class DecisionTransactionalWorker {
         decision1.setCurrency(request.currency());
         decision1.setSenderId(request.senderId());
         decision1.setSourceSystem(request.sourceSystem());
-        decision1.setTransactionTimestamp(request.transactionTimestamp());
+        decision1.setTransactionTimestamp(LocalDateTime.from(request.transactionTimestamp()));
         decision1.setDecisionTimestamp(LocalDateTime.now());
         decisionRepository.saveAndFlush(decision1);
         List<DecisionRuleResultEntity> ruleResultEntities = new ArrayList<>();

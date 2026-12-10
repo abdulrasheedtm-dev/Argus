@@ -37,7 +37,7 @@ public class MandatoryEnvironmentCheck {
     @PostConstruct
     public void checkIfAvailable() {
         if (tokenExpiry <= 0 || expirationSeconds <= 0 || !StringUtils.hasText(issuer) || !StringUtils.hasText(defaultSourceSystem) || !StringUtils.hasText(defaultCurrency) || !defaultCurrency.trim()
-                                                                                                                                                                                                .matches("^[A-Za-z]{3}$") || minAmount.signum() <= 0 || maxAmount.signum() <= 0 || maxAmount.compareTo(minAmount) < 0 || minAmount.scale() > 2 || maxAmount.scale() > 2 || highAmountThreshold.signum() <= 0 || highAmountThreshold.compareTo(maxAmount) > 0 || highAmountThreshold.scale() > 2 || argusNormalMinIntervalMs <= 0 || argusNormalMaxIntervalMs <= 0 || argusNormalMinIntervalMs > argusNormalMaxIntervalMs) {
+                                                                                                                                                                                                .matches("^[A-Za-z]{3}$") || minAmount.signum() <= 0 || maxAmount.signum() <= 0 || maxAmount.compareTo(minAmount) < 0 || minAmount.scale() > 2 || maxAmount.scale() > 2 || highAmountThreshold.signum() <= 0 || highAmountThreshold.scale() > 2 || argusNormalMinIntervalMs <= 0 || argusNormalMaxIntervalMs <= 0 || argusNormalMinIntervalMs > argusNormalMaxIntervalMs) {
             throw new IllegalStateException("FATAL: Invalid Environment Configuration. Please Check And Restart");
         }
     }
