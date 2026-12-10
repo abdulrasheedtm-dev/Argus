@@ -1,5 +1,6 @@
 package com.argus.riskengine.alerts.service;
 
+import com.argus.riskengine.alerts.model.TransactionDecisionNotification;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 
@@ -9,5 +10,12 @@ public class NotificationService {
 
     public NotificationService(SimpMessagingTemplate simpMessagingTemplate) {
         this.simpMessagingTemplate = simpMessagingTemplate;
+    }
+
+    public void publishDecision(TransactionDecisionNotification notification) {
+        if (notification == null) {
+            throw new IllegalArgumentException("Invalid notification");
+        }
+        simpMessagingTemplate.convertAndSend("/topic/decisions", notification);
     }
 }

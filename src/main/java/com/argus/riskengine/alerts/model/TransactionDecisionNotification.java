@@ -6,8 +6,8 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 
-public record TransactionDecisionNotification(String transactionId, DecisionType decision, BigDecimal riskScore,
-                                              List<String> triggeredRules, Instant timestamp) {
+public record TransactionDecisionNotification(String transactionId, Integer decisionId, DecisionType decision,
+                                              BigDecimal riskScore, List<String> triggeredRules, Instant timestamp) {
     public TransactionDecisionNotification {
         triggeredRules = List.copyOf(triggeredRules);
     }

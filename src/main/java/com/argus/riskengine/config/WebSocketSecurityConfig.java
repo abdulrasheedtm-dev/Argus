@@ -18,6 +18,8 @@ public class WebSocketSecurityConfig {
                .authenticated()
                .simpSubscribeDestMatchers("/user/queue/notifications")
                .authenticated()
+               .simpSubscribeDestMatchers("/topic/decisions")
+               .authenticated()
                .anyMessage()
                .denyAll();
         return message.build();
