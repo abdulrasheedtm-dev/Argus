@@ -160,7 +160,7 @@ public class DecisionEngine {
         }
         Map<String, Object> decisionReasons = new HashMap<>();
         List<String> ruleCodes = triggeredSignals.stream()
-                                                 .map(riskSignal -> riskSignal.ruleCode())
+                                                 .map(RiskSignal::ruleCode)
                                                  .toList();
         decisionReasons.put("riskScore", cappedScore);
         decisionReasons.put("reviewThreshold", reviewThreshold);

@@ -29,13 +29,13 @@ public class AlertService {
         this.alertTransactionalWorker = alertTransactionalWorker;
     }
 
-    public AlertResponse createAlert(AlertRequest request, DecisionEntity decision) {
+    public AlertResponse createAlert(AlertRequest request) {
         AlertResponse alert = null;
         try {
-            if (request == null || decision == null) {
+            if (request == null) {
                 throw new IllegalArgumentException("Invalid alert create request");
             }
-            return alertTransactionalWorker.createAlert(request, decision);
+            return alertTransactionalWorker.createAlert(request);
         } catch (DataIntegrityViolationException ex) {
 
             alert = alertTransactionalWorker.checkForExistence(request);

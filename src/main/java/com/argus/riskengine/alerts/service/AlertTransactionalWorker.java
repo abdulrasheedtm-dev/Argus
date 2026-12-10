@@ -7,7 +7,9 @@ import com.argus.riskengine.alerts.mapper.AlertResponseMapper;
 import com.argus.riskengine.alerts.model.AlertEntity;
 import com.argus.riskengine.alerts.repository.AlertRepository;
 import com.argus.riskengine.common.exception.BadRequestException;
+import com.argus.riskengine.common.exception.DecisionNotFoundException;
 import com.argus.riskengine.decisions.model.DecisionEntity;
+import com.argus.riskengine.decisions.repository.DecisionRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,22 +18,22 @@ public class AlertTransactionalWorker {
     private final AlertRepository alertRepository;
     private final AlertEntityMapper alertEntityMapper;
     private final AlertResponseMapper alertResponseMapper;
+    private final DecisionRepository decisionRepository;
 
-    public AlertTransactionalWorker(AlertRepository alertRepository, AlertEntityMapper alertEntityMapper, AlertResponseMapper alertResponseMapper) {
+    public AlertTransactionalWorker(AlertRepository alertRepository, AlertEntityMapper alertEntityMapper, AlertResponseMapper alertResponseMapper, DecisionRepository decisionRepository) {
         this.alertRepository = alertRepository;
         this.alertEntityMapper = alertEntityMapper;
         this.alertResponseMapper = alertResponseMapper;
+        this.decisionRepository = decisionRepository;
     }
 
     @Transactional
-    public AlertResponse createAlert(AlertRequest request, DecisionEntity decision) {
-        if (request == null || decision == null || decision.getId() == null || decision.getId() <= 0 || request.decisionId() == null || request.decisionId() <= 0) {
+    public AlertResponse createAlert(AlertRequest request) {
+        if (request == null || request.decisionId() == null || request.decisionId() <= 0) {
             throw new IllegalArgumentException("Invalid alert create request");
         }
-        if (!request.decisionId()
-                    .equals(decision.getId())) {
-            throw new IllegalArgumentException("Invalid alert create request");
-        }
+        DecisionEntity decision = decisionRepository.findById(request.decisionId())
+                                                    .orElseThrow(() -> new DecisionNotFoundException("No decision found with this ID:" + request.decisionId()));
         AlertEntity existingAlert = alertRepository.findByDecision_id(request.decisionId())
                                                    .orElse(null);
         if (existingAlert != null) {

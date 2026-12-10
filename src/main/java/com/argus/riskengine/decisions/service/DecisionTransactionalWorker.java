@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -68,8 +69,8 @@ public class DecisionTransactionalWorker {
         decision1.setCurrency(request.currency());
         decision1.setSenderId(request.senderId());
         decision1.setSourceSystem(request.sourceSystem());
-        decision1.setTransactionTimestamp(LocalDateTime.from(request.transactionTimestamp()));
-        decision1.setDecisionTimestamp(LocalDateTime.now());
+        decision1.setTransactionTimestamp(LocalDateTime.ofInstant(request.transactionTimestamp(), ZoneOffset.UTC));
+        decision1.setDecisionTimestamp(LocalDateTime.now(ZoneOffset.UTC));
         decisionRepository.saveAndFlush(decision1);
         List<DecisionRuleResultEntity> ruleResultEntities = new ArrayList<>();
         for (int rules = 0; rules < ruleResultRequests.size(); rules++) {
