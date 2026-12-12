@@ -3,7 +3,6 @@ package com.argus.riskengine.alerts.model;
 import com.argus.riskengine.common.enums.DecisionType;
 
 import java.math.BigDecimal;
-import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.List;
 
