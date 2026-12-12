@@ -6,10 +6,10 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
-import tools.jackson.databind.JsonNode;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.Map;
 
 @Entity
 @Table(name = "decisions", uniqueConstraints = {@UniqueConstraint(name = "uc_decision_source", columnNames = {"source_system", "transaction_id"})})
@@ -41,7 +41,7 @@ public class DecisionEntity {
     private DecisionOutcome decision;
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "decision_reasons", updatable = false, nullable = false, columnDefinition = "json")
-    private JsonNode decisionReasons;
+    private Map<String, Object> decisionReasons;
     @Column(name = "decision_timestamp", updatable = false, nullable = false)
     private LocalDateTime decisionTimestamp;
 

@@ -12,12 +12,8 @@ import com.argus.riskengine.simulator.model.TransactionEvent;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
-import java.time.ZoneOffset;
 import java.util.*;
 import java.util.function.Function;
 
@@ -25,18 +21,16 @@ import java.util.function.Function;
 @Slf4j
 public class DecisionEngine {
     private final RiskExecutorRegistry riskExecutorRegistry;
-    private final ObjectMapper objectMapper;
     private final int reviewThreshold;
     private final int blockThreshold;
     private final long defaultWindowSeconds;
     private final long maxWindowSeconds;
 
-    public DecisionEngine(RiskExecutorRegistry riskExecutorRegistry, ObjectMapper objectMapper, @Value("${argus.decision.review-threshold}") int reviewThreshold, @Value("${argus.decision.block-threshold}") int blockThreshold, @Value("${argus.decision.default-window-seconds}") long defaultWindowSeconds, @Value("${argus.decision.max-window-seconds}") long maxWindowSeconds) {
-        if (riskExecutorRegistry == null || objectMapper == null || reviewThreshold <= 0 || blockThreshold <= reviewThreshold || blockThreshold > 100 || defaultWindowSeconds <= 0 || maxWindowSeconds <= 0 || defaultWindowSeconds > maxWindowSeconds) {
+    public DecisionEngine(RiskExecutorRegistry riskExecutorRegistry, @Value("${argus.decision.review-threshold}") int reviewThreshold, @Value("${argus.decision.block-threshold}") int blockThreshold, @Value("${argus.decision.default-window-seconds}") long defaultWindowSeconds, @Value("${argus.decision.max-window-seconds}") long maxWindowSeconds) {
+        if (riskExecutorRegistry == null || reviewThreshold <= 0 || blockThreshold <= reviewThreshold || blockThreshold > 100 || defaultWindowSeconds <= 0 || maxWindowSeconds <= 0 || defaultWindowSeconds > maxWindowSeconds) {
             throw new IllegalStateException("Invalid decision engine configuration");
         }
         this.riskExecutorRegistry = riskExecutorRegistry;
-        this.objectMapper = objectMapper;
         this.reviewThreshold = reviewThreshold;
         this.blockThreshold = blockThreshold;
         this.defaultWindowSeconds = defaultWindowSeconds;
@@ -113,8 +107,7 @@ public class DecisionEngine {
             evaluationDetails.put("severity", signal.triggered() ? signal.severity()
                                                                          .name() : null);
             evaluationDetails.put("evidence", signal.evidence());
-            JsonNode convertedEValuationDetails = objectMapper.valueToTree(evaluationDetails);
-            DecisionRuleResultRequest request = new DecisionRuleResultRequest(versionSnapshot.id(), signal.triggered(), signal.contributionScore(), convertedEValuationDetails);
+            DecisionRuleResultRequest request = new DecisionRuleResultRequest(versionSnapshot.id(), signal.triggered(), signal.contributionScore(), evaluationDetails);
             ruleResultRequests.add(request);
         }
         if (resolvedRuleCount <= 0) {
@@ -144,20 +137,13 @@ public class DecisionEngine {
                                                        .max(Comparator.naturalOrder())
                                                        .orElse(null);
 
-        AlertSeverity alertSeverity;
-        if (highestSeverity != null) {
-            if (outcome.equals(DecisionOutcome.ALLOW)) {
-                alertSeverity = null;
-            } else {
-                alertSeverity = AlertSeverity.valueOf(highestSeverity.name());
-            }
-        } else if (outcome.equals(DecisionOutcome.REVIEW)) {
-            alertSeverity = AlertSeverity.MEDIUM;
-        } else if (outcome.equals(DecisionOutcome.BLOCK)) {
-            alertSeverity = AlertSeverity.HIGH;
-        } else {
-            throw new IllegalArgumentException("Invalid value");
-        }
+        AlertSeverity alertSeverity = switch (outcome) {
+            case ALLOW -> null;
+            case REVIEW ->
+                    highestSeverity != null ? AlertSeverity.valueOf(highestSeverity.name()) : AlertSeverity.MEDIUM;
+            case BLOCK -> highestSeverity != null ? AlertSeverity.valueOf(highestSeverity.name()) : AlertSeverity.HIGH;
+        };
+        
         Map<String, Object> decisionReasons = new HashMap<>();
         List<String> ruleCodes = triggeredSignals.stream()
                                                  .map(RiskSignal::ruleCode)
@@ -167,10 +153,9 @@ public class DecisionEngine {
         decisionReasons.put("blockThreshold", blockThreshold);
         decisionReasons.put("triggeredRules", ruleCodes);
         decisionReasons.put("highestSeverity", highestSeverity != null ? highestSeverity.name() : null);
-        JsonNode convertedDecisionReasons = objectMapper.valueToTree(decisionReasons);
         DecisionRequest request = new DecisionRequest(event.sourceSystem(), event.transactionId(), event.accountId()
                                                                                                         .toString(), event.recipientId()
-                                                                                                                          .toString(), event.amount(), event.currency(), event.timestamp(), cappedScore, outcome, convertedDecisionReasons);
+                                                                                                                          .toString(), event.amount(), event.currency(), event.timestamp(), cappedScore, outcome, decisionReasons);
         return new EngineResult(request, ruleResultRequests, outcome, cappedScore, alertSeverity);
     }
 }

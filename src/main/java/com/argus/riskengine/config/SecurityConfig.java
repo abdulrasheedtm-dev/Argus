@@ -61,6 +61,8 @@ public class SecurityConfig {
                                                .hasAnyRole(ADMIN, ANALYST)
                                                .requestMatchers(HttpMethod.GET, "/api/evaluation-runs/v1/**")
                                                .hasAnyRole(ADMIN, ANALYST, RULE_MANAGER)
+                                               .requestMatchers("/api/simulator/v1/**")
+                                               .hasAnyRole(ADMIN, ANALYST)
                                                .anyRequest()
                                                .authenticated())
             .exceptionHandling(exception -> exception.authenticationEntryPoint(argusAuthenticationEntryPoint)

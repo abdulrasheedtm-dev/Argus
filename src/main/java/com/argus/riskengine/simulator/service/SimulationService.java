@@ -50,34 +50,42 @@ public class SimulationService {
         if (scenarioConfiguration == null) {
             throw new BadRequestException("Invalid Scenario Configuration");
         }
+        List<TransactionEvent> generatedEvents = null;
         synchronized (simulationLock) {
+            simulationState.reset();
             boolean started = simulationState.tryStart();
             if (!started) {
                 throw new BadRequestException("The Simulator Is Currently Running. Please Try Again Later");
             }
+            try {
+                generatedEvents = executorRegistry.executeScenario(scenarioConfiguration);
+                if (generatedEvents == null || generatedEvents.isEmpty()) {
+                    throw new BadRequestException("Invalid event generation");
+                }
+                if (generatedEvents.size() > 100) {
+                    throw new BadRequestException("A simulation cannot contain more than 100 events");
+                }
+                Set<String> transactionId = new HashSet<>();
+                for (TransactionEvent transactionEvent : generatedEvents) {
+                    if (transactionEvent.transactionId() == null || !StringUtils.hasText(transactionEvent.transactionId()) || transactionEvent.timestamp() == null) {
+                        throw new IllegalStateException("Unexpected result from generator");
+                    }
+                    if (!transactionId.add(transactionEvent.transactionId()
+                                                           .trim())) {
+                        throw new IllegalStateException("Duplicate events");
+                    }
+                }
+            } catch (Exception ex) {
+                simulationState.releaseAfterSubmissionFailure();
+                throw ex;
+            }
         }
         try {
+            List<TransactionEvent> finalGeneratedEvents = generatedEvents;
             threadPoolTaskExecutor.execute(() -> {
                 try {
-                    List<TransactionEvent> generatedEvents = executorRegistry.executeScenario(scenarioConfiguration);
-                    if (generatedEvents == null || generatedEvents.isEmpty()) {
-                        throw new BadRequestException("Invalid event generation");
-                    }
-                    if (generatedEvents.size() > 100) {
-                        throw new BadRequestException("A simulation cannot contain more than 100 events");
-                    }
-                    Set<String> transactionId = new HashSet<>();
-                    for (TransactionEvent transactionEvent : generatedEvents) {
-                        if (transactionEvent.transactionId() == null || !StringUtils.hasText(transactionEvent.transactionId()) || transactionEvent.timestamp() == null) {
-                            throw new IllegalStateException("Unexpected result from generator");
-                        }
-                        if (!transactionId.add(transactionEvent.transactionId()
-                                                               .trim())) {
-                            throw new IllegalStateException("Duplicate events");
-                        }
-                    }
                     Instant simulationStartTime = Instant.now();
-                    publishEvent(generatedEvents.getFirst(), 0, generatedEvents, simulationStartTime);
+                    publishEvent(finalGeneratedEvents.getFirst(), 0, finalGeneratedEvents, simulationStartTime);
                 } catch (Exception ex) {
                     simulationState.markFailed();
                     log.error("Simulation Worker Failed", ex);
@@ -145,7 +153,11 @@ public class SimulationService {
                     scheduledFuture = null;
                 }
             }
-
         }
+
+    }
+
+    public SimulationStatus getStatus() {
+        return simulationState.getStatus();
     }
 }

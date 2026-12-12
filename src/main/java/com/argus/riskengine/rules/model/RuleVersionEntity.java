@@ -8,9 +8,9 @@ import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
-import tools.jackson.databind.JsonNode;
 
 import java.time.LocalDateTime;
+import java.util.Map;
 
 @Entity
 @Table(name = "rule_versions")
@@ -28,7 +28,7 @@ public class RuleVersionEntity {
     private Integer version;
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "configuration", nullable = false, updatable = false, columnDefinition = "json")
-    private JsonNode configuration;
+    private Map<String, Object> configuration;
     @JoinColumn(name = "created_by", nullable = false, updatable = false)
     @ManyToOne(fetch = FetchType.LAZY)
     private UserEntity createdBy;

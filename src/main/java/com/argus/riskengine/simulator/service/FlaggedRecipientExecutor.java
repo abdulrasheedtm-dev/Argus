@@ -41,7 +41,7 @@ public class FlaggedRecipientExecutor implements FraudScenarioExecutor<FlaggedRe
         Instant transactionTimestamp = Instant.now();
         List<Integer> eligibleRecipients = simulatorAccountRegistry.getEligibleRecipients(scenario.senderAccountId());
         Set<Integer> allFlaggedIds = flaggedRecipientRegistry.getAllFlaggedRecipientIds();
-        if (!eligibleRecipients.contains(scenario.flaggedRecipientId())) {
+        if (eligibleRecipients.contains(scenario.flaggedRecipientId())) {
             throw new BadRequestException("Invalid ID");
         }
         if (!allFlaggedIds.contains(scenario.flaggedRecipientId())) {

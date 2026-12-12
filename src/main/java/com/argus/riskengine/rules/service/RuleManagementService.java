@@ -24,12 +24,9 @@ import org.springframework.util.StringUtils;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
-import tools.jackson.databind.node.ObjectNode;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
+
 
 @Service
 public class RuleManagementService {
@@ -72,11 +69,12 @@ public class RuleManagementService {
         ruleVersion.setCreatedBy(userEntity);
         ruleVersion.setRule(ruleEntity);
         ruleVersion.setVersion(1);
-        ruleVersion.setConfiguration(request.configuration()
-                                            .deepCopy());
+        Map<String, Object> convertedConfiguration = objectMapper.convertValue(request.configuration(), new TypeReference<Map<String, Object>>() {
+        });
+        ruleVersion.setConfiguration(convertedConfiguration);
         ruleVersion = ruleVersionRepository.save(ruleVersion);
         ruleEntity.setActiveVersionId(ruleVersion.getId());
-        ObjectNode details = objectMapper.createObjectNode();
+        Map<String, Object> details = new HashMap<>();
         details.put("ruleCode", ruleEntity.getRuleCode());
         details.put("ruleName", ruleEntity.getRuleName());
         details.put("version", ruleVersion.getVersion());
@@ -118,13 +116,15 @@ public class RuleManagementService {
                                              .getVersion();
         Integer nextVersion = currentVersion + 1;
         RuleVersionEntity newRuleVersion = new RuleVersionEntity();
-        newRuleVersion.setConfiguration(newConfiguration.deepCopy());
+        Map<String, Object> convertedConfiguration = objectMapper.convertValue(newConfiguration, new TypeReference<Map<String, Object>>() {
+        });
+        newRuleVersion.setConfiguration(convertedConfiguration);
         newRuleVersion.setRule(existingRule);
         newRuleVersion.setVersion(nextVersion);
         newRuleVersion.setCreatedBy(userEntity);
         newRuleVersion = ruleVersionRepository.save(newRuleVersion);
         existingRule.setActiveVersionId(newRuleVersion.getId());
-        ObjectNode details = objectMapper.createObjectNode();
+        Map<String, Object> details = new HashMap<>();
         details.put("ruleCode", existingRule.getRuleCode());
         details.put("ruleName", existingRule.getRuleName());
         details.put("before", currentVersion);
@@ -150,7 +150,7 @@ public class RuleManagementService {
         if (rule.isEnabled() == enabled) {
             return;
         }
-        ObjectNode details = objectMapper.createObjectNode();
+        Map<String, Object> details = new HashMap<>();
         details.put("ruleCode", rule.getRuleCode());
         details.put("ruleName", rule.getRuleName());
         details.put("before", currentStatus);
@@ -178,16 +178,11 @@ public class RuleManagementService {
         return ruleVersionRepository.findAll(request);
     }
 
-    private RuleConfiguration configuration(JsonNode request) {
+    private RuleConfiguration configuration(Map<String, Object> request) {
         if (request == null) {
             throw new BadRequestException("Invalid request");
         }
-        if (!request.isObject()) {
-            throw new BadRequestException("Invalid object");
-        }
-        Map<String, Object> configuration = objectMapper.convertValue(request, new TypeReference<Map<String, Object>>() {
-        });
-        return new RuleConfiguration(configuration);
+        return new RuleConfiguration(request);
     }
 
     @Transactional(readOnly = true)

@@ -7,9 +7,9 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
-import tools.jackson.databind.JsonNode;
 
 import java.time.LocalDateTime;
+import java.util.Map;
 
 @Entity
 @Table(name = "audit_logs")
@@ -31,7 +31,7 @@ public class AuditEntity {
     private String entityId;
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "details", updatable = false, nullable = false, columnDefinition = "json")
-    private JsonNode details;
+    private Map<String, Object> details;
     @Column(name = "ip_address", updatable = false)
     private String ipAddress;
     @Column(name = "created_at", updatable = false, nullable = false, insertable = false)

@@ -1,9 +1,10 @@
 package com.argus.riskengine.rules.model;
 
 import org.springframework.util.StringUtils;
-import tools.jackson.databind.JsonNode;
 
-public record RuleRequest(String ruleCode, String ruleName, String description, JsonNode configuration) {
+import java.util.Map;
+
+public record RuleRequest(String ruleCode, String ruleName, String description, Map<String, Object> configuration) {
 
     public RuleRequest {
         if (!StringUtils.hasText(ruleCode) || !StringUtils.hasText(ruleName) || !StringUtils.hasText(description)) {
@@ -15,12 +16,8 @@ public record RuleRequest(String ruleCode, String ruleName, String description, 
         if (configuration == null) {
             throw new IllegalArgumentException("Configuration cannot be null or empty");
         }
-        if (!configuration.isObject()) {
-            throw new IllegalArgumentException("Invalid json object");
-        }
         if (configuration.isEmpty()) {
             throw new IllegalArgumentException("Configuration cannot be null or empty");
         }
-        configuration = configuration().deepCopy();
     }
 }

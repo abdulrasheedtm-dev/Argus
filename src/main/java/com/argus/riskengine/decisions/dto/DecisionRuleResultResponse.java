@@ -1,14 +1,17 @@
 package com.argus.riskengine.decisions.dto;
 
-import tools.jackson.databind.JsonNode;
+
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
 
 public record DecisionRuleResultResponse(Integer decisionResultId, Integer ruleVersionId, String ruleCode,
                                          Integer ruleVersion, boolean triggered, Integer contributionScore,
-                                         JsonNode evaluationDetail) {
+                                         Map<String, Object> evaluationDetails) {
     public DecisionRuleResultResponse {
-        if (evaluationDetail == null) {
+        if (evaluationDetails == null || evaluationDetails.isEmpty()) {
             throw new IllegalArgumentException("Invalid evaluation details");
         }
-        evaluationDetail = evaluationDetail.deepCopy();
+        evaluationDetails = Collections.unmodifiableMap(new HashMap<>(evaluationDetails));
     }
 }

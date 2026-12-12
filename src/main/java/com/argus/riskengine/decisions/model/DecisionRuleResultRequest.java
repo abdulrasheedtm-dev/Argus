@@ -1,10 +1,13 @@
 package com.argus.riskengine.decisions.model;
 
 import com.argus.riskengine.common.exception.BadRequestException;
-import tools.jackson.databind.JsonNode;
+
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
 
 public record DecisionRuleResultRequest(Integer ruleVersionId, boolean triggered, Integer contributionScore,
-                                        JsonNode evaluationDetails) {
+                                        Map<String, Object> evaluationDetails) {
     public DecisionRuleResultRequest {
         if (ruleVersionId == null || ruleVersionId <= 0) {
             throw new BadRequestException("Invalid decision rule result request");
@@ -12,9 +15,9 @@ public record DecisionRuleResultRequest(Integer ruleVersionId, boolean triggered
         if (contributionScore == null || contributionScore < 0) {
             throw new BadRequestException("Invalid decision rule result request");
         }
-        if (evaluationDetails == null || evaluationDetails.isEmpty() || !evaluationDetails.isObject()) {
+        if (evaluationDetails == null || evaluationDetails.isEmpty()) {
             throw new BadRequestException("Invalid decision rule result request");
         }
-        evaluationDetails = evaluationDetails.deepCopy();
+        evaluationDetails = Collections.unmodifiableMap(new HashMap<>(evaluationDetails));
     }
 }

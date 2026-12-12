@@ -30,4 +30,12 @@ public class SimulatorLabelStore {
         }
         return Optional.ofNullable(inMemoryLabelStore.get(transactionId.trim()));
     }
+
+    public void deleteByTransactionId(String transactionId) {
+        if (!StringUtils.hasText(transactionId)) {
+            throw new IllegalArgumentException("Invalid transaction id");
+        }
+        inMemoryLabelStore.remove(transactionId);
+
+    }
 }

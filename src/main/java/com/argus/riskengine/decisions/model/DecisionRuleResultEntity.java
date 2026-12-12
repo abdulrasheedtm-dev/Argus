@@ -7,7 +7,8 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
-import tools.jackson.databind.JsonNode;
+
+import java.util.Map;
 
 @Entity
 @Table(name = "decision_rule_results", uniqueConstraints = {@UniqueConstraint(name = "uc_decision_rules_results", columnNames = {"decision_id", "rule_version_id"})})
@@ -30,6 +31,6 @@ public class DecisionRuleResultEntity {
     private Integer contributionScore;
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "evaluation_details", updatable = false, nullable = false, columnDefinition = "json")
-    private JsonNode evaluationDetails;
+    private Map<String, Object> evaluationDetails;
 
 }
