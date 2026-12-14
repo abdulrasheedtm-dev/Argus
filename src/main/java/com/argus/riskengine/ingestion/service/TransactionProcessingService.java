@@ -108,7 +108,7 @@ public class TransactionProcessingService {
                 throw new IllegalStateException("Unexpected response from the engine");
             }
             TransactionDecisionNotification transactionDecisionNotification = new TransactionDecisionNotification(response.transactionId(), response.id(), DecisionType.valueOf(response.decision()
-                                                                                                                                                                                        .toString()), new BigDecimal(response.riskScore()), triggeredRules, response.transactionTimestamp());
+                                                                                                                                                                                        .toString()), response.senderId(), response.receiverId(), response.amount(), new BigDecimal(response.riskScore()), triggeredRules, response.transactionTimestamp());
             notificationService.publishDecision(transactionDecisionNotification);
         } catch (Exception e) {
             log.warn("Notification failed for transaction ID:" + event.transactionId(), e);

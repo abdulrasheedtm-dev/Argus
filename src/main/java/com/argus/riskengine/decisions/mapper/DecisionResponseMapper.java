@@ -11,6 +11,6 @@ public class DecisionResponseMapper {
         if (entity == null) {
             throw new IllegalArgumentException("Invalid decision map request");
         }
-        return new DecisionResponse(entity.getId(), entity.getSourceSystem(), entity.getTransactionId(), entity.getRiskScore(), entity.getDecision(), entity.getDecisionReasons(), entity.getTransactionTimestamp(), entity.getDecisionTimestamp());
+        return new DecisionResponse(entity.getId(), entity.getSourceSystem(), entity.getTransactionId(), entity.getSenderId(), entity.getReceiverId(), entity.getAmount(), entity.getRiskScore(), entity.getDecision(), entity.getDecisionReasons(), entity.getTransactionTimestamp(), entity.getDecisionTimestamp());
     }
 }

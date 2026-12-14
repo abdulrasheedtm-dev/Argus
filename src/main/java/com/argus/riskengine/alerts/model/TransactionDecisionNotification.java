@@ -7,6 +7,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 public record TransactionDecisionNotification(String transactionId, Integer decisionId, DecisionType decision,
+                                              String senderId, String receiverId, BigDecimal amount,
                                               BigDecimal riskScore, List<String> triggeredRules,
                                               LocalDateTime timestamp) {
     public TransactionDecisionNotification {

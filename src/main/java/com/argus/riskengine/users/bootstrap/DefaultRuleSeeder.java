@@ -71,7 +71,7 @@ public class DefaultRuleSeeder {
         Map<String, Object> newPayeeHighAmountRuleConfig = new HashMap<>();
         newPayeeHighAmountRuleConfig.put("windowSeconds", 82800);
         newPayeeHighAmountRuleConfig.put("amountThreshold", 10000);
-        newPayeeHighAmountRuleConfig.put("score", 35);
+        newPayeeHighAmountRuleConfig.put("score", 45);
         newPayeeHighAmountRuleConfig.put("severity", RiskSeverity.MEDIUM);
         RuleRequest newPayeeHighAmountRequest = new RuleRequest("NEW_PAYEE_HIGH_AMOUNT", "NewPayeeHighAmount", "Flags high-value transfers sent to a first-time or newly added payee", newPayeeHighAmountRuleConfig);
         ruleManagementService.createRule(newPayeeHighAmountRequest, userId, ipAddress);

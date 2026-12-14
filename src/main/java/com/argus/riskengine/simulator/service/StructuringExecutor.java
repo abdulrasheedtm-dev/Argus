@@ -1,10 +1,13 @@
 package com.argus.riskengine.simulator.service;
 
 import com.argus.riskengine.common.exception.BadRequestException;
+import com.argus.riskengine.common.exception.RuleNotFoundException;
+import com.argus.riskengine.risk.RiskExecutorSupport;
+import com.argus.riskengine.risk.model.RuleVersionSnapshot;
+import com.argus.riskengine.rules.service.RuleManagementService;
 import com.argus.riskengine.simulator.model.StructuringConfig;
 import com.argus.riskengine.simulator.model.TransactionEvent;
 import com.argus.riskengine.simulator.model.TransactionEventRequest;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -16,15 +19,13 @@ import java.util.concurrent.ThreadLocalRandom;
 @Service
 public class StructuringExecutor implements FraudScenarioExecutor<StructuringConfig> {
     private final TransactionEventGenerator eventGenerator;
-    private final BigDecimal minAmount;
-    private final BigDecimal maxAmount;
     private final SimulatorAccountRegistry simulatorAccountRegistry;
+    private final RuleManagementService ruleManagementService;
 
-    public StructuringExecutor(TransactionEventGenerator eventGenerator, @Value("${SIMULATOR_MIN_AMOUNT}") BigDecimal minAmount, @Value("${SIMULATOR_FRAUD_MAX_AMOUNT}") BigDecimal maxAmount, SimulatorAccountRegistry simulatorAccountRegistry) {
+    public StructuringExecutor(TransactionEventGenerator eventGenerator, SimulatorAccountRegistry simulatorAccountRegistry, RuleManagementService ruleManagementService) {
         this.eventGenerator = eventGenerator;
-        this.minAmount = minAmount;
-        this.maxAmount = maxAmount;
         this.simulatorAccountRegistry = simulatorAccountRegistry;
+        this.ruleManagementService = ruleManagementService;
     }
 
     @Override
@@ -41,10 +42,19 @@ public class StructuringExecutor implements FraudScenarioExecutor<StructuringCon
         if (!eligibleRecipients.contains(scenario.recipientId())) {
             throw new BadRequestException("Invalid ID");
         }
-        long minCents = minAmount.movePointRight(2)
-                                 .longValueExact();
-        long maxCents = maxAmount.movePointRight(2)
-                                 .longValueExact();
+        RuleVersionSnapshot ruleVersionSnapshot = ruleManagementService.getActiveRules()
+                                                                       .stream()
+                                                                       .filter(rule -> "STRUCTURING".equals(rule.ruleCode()))
+                                                                       .findFirst()
+                                                                       .orElseThrow(() -> new RuleNotFoundException("No rule found"));
+        BigDecimal lowerRange = RiskExecutorSupport.getDecimal(ruleVersionSnapshot.configuration()
+                                                                                  .parameters(), "lowerLimit");
+        BigDecimal upperRange = RiskExecutorSupport.getDecimal(ruleVersionSnapshot.configuration()
+                                                                                  .parameters(), "upperLimit");
+        long minCents = lowerRange.movePointRight(2)
+                                  .longValueExact();
+        long maxCents = upperRange.movePointRight(2)
+                                  .longValueExact() - 1;
         long cumulativeCents;
         try {
             cumulativeCents = scenario.targetCumulativeAmount()

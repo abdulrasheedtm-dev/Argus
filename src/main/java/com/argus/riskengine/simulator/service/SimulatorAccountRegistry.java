@@ -10,7 +10,7 @@ public class SimulatorAccountRegistry {
     private final Set<Integer> accountIds = new HashSet<>();
 
     public void initializeRegistry() {
-        for (int id = 1001; id <= 1090; id++) {
+        for (int id = 891; id <= 1090; id++) {
             accountIds.add(id);
         }
     }
