@@ -4,6 +4,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -95,6 +97,34 @@ public class GlobalExceptionHandler {
         log.warn("Authentication failed: {}", ex.getClass()
                                                 .getSimpleName());
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                             .body(errors);
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<Map<String, Object>> handleMethodArgumentNotValidException(MethodArgumentNotValidException ex) {
+        Map<String, Object> errors = new HashMap<>();
+        errors.put(STATUS_KEY, 400);
+        errors.put(ERROR_KEY, "Bad Request");
+        String message = ex.getBindingResult()
+                           .getFieldErrors()
+                           .stream()
+                           .map((error) -> error.getField() + ":" + error.getDefaultMessage())
+                           .findFirst()
+                           .orElse("Request validation failed");
+        errors.put(MESSAGE_KEY, message);
+        log.warn("Invalid inputs: {}", message);
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                             .body(errors);
+    }
+
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<Map<String, Object>> handleHttpRequestMethodNotSupportedException(HttpRequestMethodNotSupportedException ex) {
+        Map<String, Object> errors = new HashMap<>();
+        errors.put(STATUS_KEY, 405);
+        errors.put(ERROR_KEY, "Incorrect method");
+        errors.put(MESSAGE_KEY, ex.getMessage());
+        log.error("Wrong verb: {}", ex.getMessage(), ex);
+        return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED)
                              .body(errors);
     }
 
