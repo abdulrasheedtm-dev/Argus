@@ -12,7 +12,7 @@
     <artifactId>argus-risk-engine</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <name>Argus</name>
-    <description/>
+    <description>Real-time payment fraud and risk monitoring engine on synthetic data</description>
     <properties>
         <java.version>21</java.version>
     </properties>
