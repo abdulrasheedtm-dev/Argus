@@ -636,12 +636,12 @@ What has been recorded so far:
   thread, MySQL on the same machine and Redis and Kafka in Docker. Latency is the time from the event's creation to the
   saved decision (`decision_timestamp` minus `transaction_timestamp`).
 
-  | Measurement | Result |
-          |---|---|
-  | Normal traffic (a payment every 10 to 20 seconds): median and 95th percentile | 275 ms and 928 ms |
-  | A 100-event velocity burst (the scenario maximum) with 50 ms between events: all 100 events were published in about 5 seconds, and the 100 decisions were saved from first to last in | 21.5 seconds, about 4.7 decisions per second |
-  | The window around that burst (110 decisions, the 100 burst events plus normal traffic): average and maximum latency | 806 ms and 17.6 seconds |
-  | The same window: median and 95th percentile | 563 ms and 15,262 ms |
+| Measurement | Result |
+|---|---|
+| Normal traffic (a payment every 10 to 20 seconds): median and 95th percentile | 275 ms and 928 ms |
+| A 100-event velocity burst (the scenario maximum) with 50 ms between events: all 100 events were published in about 5 seconds, and the 100 decisions were saved from first to last in | 21.5 seconds, about 4.7 decisions per second |
+| The window around that burst (110 decisions, the 100 burst events plus normal traffic): average and maximum latency | 806 ms and 17.6 seconds |
+| The same window: median and 95th percentile | 563 ms and 15,262 ms |
 
   The burst shows where the limit is. Events were published at about 20 per second, one consumer thread saved about
   five per second, so the rest waited in Kafka and the last event waited about 17 seconds. That matches the span of
