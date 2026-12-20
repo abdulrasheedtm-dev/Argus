@@ -1,0 +1,34 @@
+# Local infrastructure for Argus: Redis and a single-node Kafka (KRaft mode).
+# MySQL is not in this file. It runs on your machine (see the README, "Create the database").
+#
+# Start:  docker compose up -d
+# Stop:   docker compose down
+services:
+  redis:
+    image: redis:8.0.5-alpine
+    container_name: redis-server
+    ports:
+      - "6379:6379"
+    restart: always
+
+  # Kafka runs its own controller (KRaft), so no ZooKeeper is needed.
+  kafka:
+    image: apache/kafka:4.3.1
+    container_name: local-kafka
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: "broker,controller"
+      KAFKA_LISTENERS: "PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093"
+      KAFKA_ADVERTISED_LISTENERS: "PLAINTEXT://localhost:9092"
+      KAFKA_CONTROLLER_LISTENER_NAMES: "CONTROLLER"
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: "CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT"
+      KAFKA_CONTROLLER_QUORUM_VOTERS: "1@localhost:9093"
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_LOG_DIRS: "/tmp/kraft-combined-logs"
+      CLUSTER_ID: "MkU3OEVBNTcwNTJENDM2Qk"
+    volumes:
+      - ./kafka-storage:/tmp/kraft-combined-logs

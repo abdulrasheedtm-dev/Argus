@@ -1,0 +1,24 @@
+# Argus V2 ideas
+
+*From the README roadmap, the "What I would do differently" list and what the measurements showed. Effort is a rough estimate (small: under a day, medium: a few days, large: a week or more). The first two are the author's V2 plan.*
+
+| # | Idea | Problem it solves | Trade-off or risk | Effort |
+|---|---|---|---|---|
+| 1 | **Label fraud by when it becomes detectable.** Label a scenario's early events (the ones before a threshold can be reached) as part of the pattern but not as misses, or add a retrospective check that flags earlier events once the pattern is seen | Recall is held down because the first events of a velocity, fan-in, fan-out (and probably structuring and takeover) scenario are labelled fraud but cannot be caught by a threshold | Changes what "fraud" means in the evaluation; the new numbers will not be comparable with V1. Report both | Medium |
+| 2 | **Use Strongroom as an input.** Consume Strongroom's transfer events as a second source | Argus watches only synthetic traffic; Strongroom produces real events from the sibling project | Needs an agreed event schema, a second source system name, and a decision on what Argus does with Strongroom's idempotency keys | Large |
+| 3 | **Per-scenario evaluation.** Store which scenario each event belongs to and report precision and recall by scenario and by rule | You cannot say which rule is missing fraud or causing false positives | One more label to carry from the simulator to the ground truth | Medium |
+| 4 | **Unit tests for every detector and the engine** (exactly at the threshold, one below, empty window, missing key) | Only one test exists, and it cannot fail on logic errors | None, apart from time | Medium |
+| 5 | **Validate rule configuration when it is saved** | A missing key is found only when an event is evaluated, where it makes processing fail | Needs a per-rule schema, which must stay in step with the detectors | Small |
+| 6 | **Handle the remaining request errors** (invalid enum values in a path, unknown routes) and log malformed bodies at warning level instead of error | Failed bean validation, malformed JSON and wrong methods now return `400` and `405`, but these cases have no handler and may return `500`; a malformed body currently logs a stack trace for a client mistake | None | Small |
+| 7 | **Faster consumer.** Cache the active rules and the administrator id, and cut round trips per event; then consider several consumer threads with the event keyed by sender account | One thread saves about five decisions per second, so a burst queues | Caching delays a rule change unless it is invalidated; several threads need a key by account to keep one account's events in order | Medium |
+| 8 | **Shadow mode.** Run a new rule version beside the active one and record what it would have done | A rule change cannot be tested safely before it goes live | Doubles the evaluation work for that rule; needs a new state on a version | Large |
+| 9 | **Replay stored events against a version** | Rule changes cannot be backtested | Needs the original event stored, and Redis state at that time | Large |
+| 10 | **Dead-letter inspection and replay tool** | Events in the dead-letter topic stay there | Replay must not create duplicates; saving a decision is already idempotent | Medium |
+| 11 | **Seeded simulator** | Runs cannot be reproduced | Seed has to be shown with every run | Small |
+| 12 | **Evaluate a date range or a run's own data** | Evaluation counts all ground truth ever recorded | Needs a filter on the ground-truth and decision timestamps | Small |
+| 13 | **Second-person approval for rule changes (maker-checker)** | One person can change any rule | Slower changes; more states | Medium |
+| 14 | **Security hardening:** login rate limiting and lockout, refresh token rotation, list and disable users | None of these exist | More state to keep and test | Medium |
+| 15 | **Decide the future of the `features` package** (use it for feature extraction or remove it) | It is unused code | Using it would change the detectors' inputs | Small |
+| 16 | **Benign look-alike traffic** | Normal traffic is uniformly random, so it never contains legitimate payments that look suspicious | Realistic look-alikes need domain choices that should be explained | Medium |
+| 17 | **Move the decision thresholds (40 and 70) out of `application.yml`** | They cannot be changed from the interface, and the frontend keeps its own copy of the defaults | Needs an owner and an audit trail for the change | Small |
+| 18 | **Find and reduce the false alarms.** List which rules fire on legitimate payments, then tune thresholds or the normal-traffic settings | 2.56 percent of legitimate payments are flagged on the Proof page, against a design target of below 1 percent, and the cause has not been analysed | Tightening thresholds can lower recall, which is already just at its target of 85 percent | Small to medium |
