@@ -1,7 +1,7 @@
-import {useEffect, useMemo, useState, type FormEvent} from 'react';
+import {useEffect, useMemo, useRef, useState, type FormEvent} from 'react';
 import {useLocation} from 'react-router-dom';
 import {errMsg} from '../api/client';
-import {Alerts, Cases as CasesApi} from '../api/endpoints';
+import {Alerts, Cases as CasesApi, Decisions} from '../api/endpoints';
 import type {Alert, CaseSummary, Decision, Severity} from '../api/types';
 import {can, useAuth} from '../auth/AuthContext';
 import {FlowGraph, Spider, type SpiderNode} from '../components/graphs';
@@ -21,33 +21,6 @@ const FLOW = ['OPEN', 'INVESTIGATING', 'CLOSED'] as const;
 interface Member {
     alert: Alert;
     dec: Decision
-}
-
-function Constellation({alerts, priority}: { alerts: Alert[]; priority: Severity }) {
-    const cx = 280;
-    const cy = 200;
-    return (
-        <svg viewBox="0 0 560 400" role="img" aria-label={`Case with ${alerts.length} linked alerts`}
-             style={{width: '100%', display: 'block'}}>
-            <circle cx={cx} cy={cy} r={135} fill="none" stroke="#2B3040" strokeDasharray="1 5"/>
-            {alerts.map((a, i) => {
-                const ang = (i / Math.max(1, alerts.length)) * Math.PI * 2 - Math.PI / 2;
-                const x = cx + 135 * Math.cos(ang);
-                const y = cy + 135 * Math.sin(ang);
-                const c = severityColor[a.severity];
-                return (
-                    <g key={a.id}>
-                        <line x1={cx} y1={cy} x2={x} y2={y} stroke={c} strokeOpacity=".5"/>
-                        <circle cx={x} cy={y} r={RADIUS[a.severity] + 6} fill="#06070B" stroke={c}/>
-                        <circle cx={x} cy={y} r={RADIUS[a.severity] / 2.2} fill={c}/>
-                    </g>
-                );
-            })}
-            <circle cx={cx} cy={cy} r={50} fill="#1A0B0A" stroke={severityColor[priority]} strokeWidth={2}/>
-            <text x={cx} y={cy + 8} textAnchor="middle" fill="#ECE8DF" fontFamily="Instrument Serif, serif"
-                  fontSize={26}>{alerts.length}</text>
-        </svg>
-    );
 }
 
 export function Cases() {
@@ -72,6 +45,18 @@ export function Cases() {
     const [showForm, setShowForm] = useState(prefillAlert !== null);
     const [error, setError] = useState<string | null>(null);
     const [info, setInfo] = useState<string | null>(null);
+    const [extra, setExtra] = useState<Map<number, Decision>>(new Map());
+    const [focus, setFocus] = useState<string | null>(null);
+    const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+    
+    const flash = (text: string) => {
+        if (timer.current) clearTimeout(timer.current);
+        setInfo(text);
+        timer.current = setTimeout(() => setInfo(null), 6000);
+    };
+    useEffect(() => () => {
+        if (timer.current) clearTimeout(timer.current);
+    }, []);
     const [busy, setBusy] = useState(false);
     const [title, setTitle] = useState(prefillAlert ? `Investigate alert #${prefillAlert}` : '');
     const [description, setDescription] = useState('');
@@ -83,7 +68,6 @@ export function Cases() {
 
     const detail = useLoad(() => (selectedId ? CasesApi.detail(selectedId) : Promise.resolve(null)), [selectedId]);
 
-    // ---------- rule clusters ----------
     const groups = useMemo(() => {
         const g: Record<string, Member[]> = Object.fromEntries(RULES.map((r) => [r, [] as Member[]]));
         const ov = overview.data;
@@ -111,6 +95,7 @@ export function Cases() {
 
     async function linkAll(caseId: number, list: Member[]): Promise<number> {
         let failed = 0;
+        if (timer.current) clearTimeout(timer.current);
         for (let i = 0; i < list.length; i++) {
             setInfo(`Linking alert ${i + 1} of ${list.length}…`);
             try {
@@ -136,7 +121,7 @@ export function Cases() {
                 top,
             );
             const failed = await linkAll(c.id, members);
-            setInfo(failed ? `Case ${c.caseReference} created. ${failed} alert(s) could not be linked.` : `Case ${c.caseReference} created with ${members.length} alerts.`);
+            flash(failed ? `Case ${c.caseReference} created. ${failed} alert(s) could not be linked.` : `Case ${c.caseReference} created with ${members.length} alerts.`);
             await refreshAll(c.id);
         } catch (e) {
             setError(errMsg(e));
@@ -153,7 +138,7 @@ export function Cases() {
         setInfo(null);
         try {
             const failed = await linkAll(id, members);
-            setInfo(failed ? `Linked ${members.length - failed} of ${members.length} alerts.` : `Linked all ${members.length} alerts.`);
+            flash(failed ? `Linked ${members.length - failed} of ${members.length} alerts.` : `Linked all ${members.length} alerts.`);
             await refreshAll(id);
         } catch (e) {
             setError(errMsg(e));
@@ -171,7 +156,6 @@ export function Cases() {
         }
     }
 
-    // ---------- single case ----------
     useEffect(() => {
         if (selectedId === null && overview.data?.cases[0] && !showForm) setSelectedId(overview.data.cases[0].id);
     }, [overview.data, selectedId, showForm]);
@@ -219,9 +203,37 @@ export function Cases() {
     const linked = detail.data?.alertResponses ?? [];
     const events = [...(detail.data?.caseEventResponses ?? [])].sort((a, b) => parseUtc(a.createdAt) - parseUtc(b.createdAt));
     const closed = c?.status === 'CLOSED';
+    const decisionOf = (id: number): Decision | undefined => decisions.data?.get(id) ?? extra.get(id);
+
+    useEffect(() => {
+        setFocus(null);
+    }, [selectedId]);
+
+    const missing = linked.filter((a) => decisions.data && !decisions.data.has(a.decisionId) && !extra.has(a.decisionId)).map((a) => a.decisionId);
+    const missingKey = missing.join(',');
+    useEffect(() => {
+        if (missing.length === 0) return;
+        let alive = true;
+        (async () => {
+            const need = new Set(missing);
+            const found = new Map<number, Decision>();
+            for (let p = 10; p < 60 && need.size > 0; p++) {
+                const page = await Decisions.list(p, 100);
+                for (const d of page.content) if (need.has(d.id)) {
+                    found.set(d.id, d);
+                    need.delete(d.id);
+                }
+                if (p + 1 >= page.totalPages) break;
+            }
+            if (alive && found.size > 0) setExtra((prev) => new Map([...prev, ...found]));
+        })().catch(() => undefined);
+        return () => {
+            alive = false;
+        };
+    }, [missingKey]);
     const linkable = (overview.data?.alerts ?? []).filter((a) => !overview.data?.linkedTo.has(a.id) && a.status !== 'RESOLVED');
     const flowEdges = linked.flatMap((a) => {
-        const d = decisions.data?.get(a.decisionId);
+        const d = decisionOf(a.decisionId);
         return d && d.senderId && d.receiverId ? [{
             from: d.senderId,
             to: d.receiverId,
@@ -229,6 +241,33 @@ export function Cases() {
             color: decisionColor[d.decision]
         }] : [];
     });
+
+    const stats = new Map<string, { out: Set<string>; inn: Set<string>; pay: number }>();
+    const stat = (id: string) => {
+        let s = stats.get(id);
+        if (!s) {
+            s = {out: new Set(), inn: new Set(), pay: 0};
+            stats.set(id, s);
+        }
+        return s;
+    };
+    for (const e of flowEdges) {
+        stat(e.from).out.add(e.to);
+        stat(e.from).pay += 1;
+        stat(e.to).inn.add(e.from);
+        stat(e.to).pay += 1;
+    }
+    const ranking = [...stats.entries()]
+        .sort((a, b) => b[1].out.size + b[1].inn.size - (a[1].out.size + a[1].inn.size) || b[1].pay - a[1].pay)
+        .slice(0, 8);
+    const activeFocus = focus ?? ranking[0]?.[0] ?? null;
+    const ringNodes: SpiderNode[] = linked.map((a) => ({
+        id: a.id,
+        color: severityColor[a.severity],
+        r: RADIUS[a.severity],
+        label: `#${a.id}`,
+        title: `Alert #${a.id} · ${a.severity}`
+    }));
 
     return (
         <>
@@ -427,15 +466,35 @@ export function Cases() {
                                 </div>
                                 <p className="mu sm" style={{margin: 0}}>{c.description}</p>
 
-                                <Reg>{flowEdges.length > 0 ? <FlowGraph edges={flowEdges}/> :
-                                    <Constellation alerts={linked} priority={c.priority}/>}</Reg>
+                                {ranking.length > 2 && (
+                                    <div className="chips" role="group" aria-label="Focus the graph on an account"
+                                         style={{alignItems: 'center'}}>
+                                        <span className="eb">Focus on</span>
+                                        {ranking.map(([id, s]) => (
+                                            <button key={id} className={`chip ${activeFocus === id ? 'on' : ''}`}
+                                                    aria-pressed={activeFocus === id}
+                                                    title={`${s.pay} flagged payments involve #${id}`}
+                                                    onClick={() => setFocus(id)}>
+                                                #{id} · {s.out.size} out · {s.inn.size} in
+                                            </button>
+                                        ))}
+                                    </div>
+                                )}
+                                <Reg>
+                                    {flowEdges.length > 0
+                                        ? <FlowGraph edges={flowEdges} hub={activeFocus ?? undefined}/>
+                                        : linked.length > 0
+                                            ? <Spider center={c.caseReference.slice(0, 13)} sub="ALERTS"
+                                                      color={severityColor[c.priority]} nodes={ringNodes}/>
+                                            : <Empty>Link alerts to see the graph.</Empty>}
+                                </Reg>
 
                                 <div>
                                     <div className="eb" style={{marginBottom: 6}}>Linked alerts · {linked.length}</div>
                                     <div className="list">
                                         {linked.length === 0 && <Empty>No alerts linked yet.</Empty>}
                                         {linked.map((a) => {
-                                            const d = decisions.data?.get(a.decisionId);
+                                            const d = decisionOf(a.decisionId);
                                             return (
                                                 <div key={a.id} className="item" style={{cursor: 'default'}}>
                                                     <Iris score={d?.riskScore ?? SEV_SCORE[a.severity]} size={40}

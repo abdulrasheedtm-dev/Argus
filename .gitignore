@@ -27,10 +27,17 @@ out/
 # Logs
 *.log
 
-# Environment and secrets
 .env
 .env.*
 !.env.example
+
+# Frontend
+node_modules/
+dist/
+.vite/
+
+# Local Kafka data (mounted by docker-compose.yml)
+kafka-storage/
 
 # OS
 .DS_Store
