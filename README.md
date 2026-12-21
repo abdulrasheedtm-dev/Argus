@@ -38,8 +38,7 @@ concepts from payments monitoring and is not connected to any real payment schem
 | **Data**       | Synthetic data only. This is a portfolio project, not a payment system                                                                                                                                                                                                                                                                                                       |
 | **Demo video** | [Watch the walkthrough](YOUR_VIDEO_LINK)                                                                                                                                                                                                                                                                                                                                     |
 
-**Jump to:
-** [Highlights](#highlights) · [Architecture](#architecture) · [Getting started](#getting-started) · [How a decision is made](#how-a-decision-is-made) · [Evaluation](#evaluation) · [Security model](#security-model) · [Verification](#verification) · [Known limitations](#known-limitations) · [Design decisions](#design-decisions-and-what-they-cost) · [Roadmap](#roadmap)
+**Jump to:** [Highlights](#highlights) · [Architecture](#architecture) · [Getting started](#getting-started) · [How a decision is made](#how-a-decision-is-made) · [Evaluation](#evaluation) · [Security model](#security-model) · [Verification](#verification) · [Known limitations](#known-limitations) · [Design decisions](#design-decisions-and-what-they-cost) · [Roadmap](#roadmap)
 
 ## Why this project exists
 
