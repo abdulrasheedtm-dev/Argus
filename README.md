@@ -38,8 +38,7 @@ concepts from payments monitoring and is not connected to any real payment schem
 | **Data**       | Synthetic data only. This is a portfolio project, not a payment system                                                                                                                                                                                                                                                                                                       |
 | **Demo video** | [Watch the walkthrough](YOUR_VIDEO_LINK)                                                                                                                                                                                                                                                                                                                                     |
 
-**Jump to:
-** [Highlights](#highlights) · [Architecture](#architecture) · [Getting started](#getting-started) · [How a decision is made](#how-a-decision-is-made) · [Evaluation](#evaluation) · [Security model](#security-model) · [Verification](#verification) · [Known limitations](#known-limitations) · [Design decisions](#design-decisions-and-what-they-cost) · [Roadmap](#roadmap)
+**Jump to:** [Highlights](#highlights) · [Architecture](#architecture) · [Getting started](#getting-started) · [How a decision is made](#how-a-decision-is-made) · [Evaluation](#evaluation) · [Security model](#security-model) · [Verification](#verification) · [Known limitations](#known-limitations) · [Design decisions](#design-decisions-and-what-they-cost) · [Roadmap](#roadmap)
 
 ## Why this project exists
 
@@ -638,7 +637,7 @@ What has been recorded so far:
   saved decision (`decision_timestamp` minus `transaction_timestamp`).
 
   | Measurement | Result |
-            |---|---|
+          |---|---|
   | Normal traffic (a payment every 10 to 20 seconds): median and 95th percentile | 275 ms and 928 ms |
   | A 100-event velocity burst (the scenario maximum) with 50 ms between events: all 100 events were published in about 5 seconds, and the 100 decisions were saved from first to last in | 21.5 seconds, about 4.7 decisions per second |
   | The window around that burst (110 decisions, the 100 burst events plus normal traffic): average and maximum latency | 806 ms and 17.6 seconds |
@@ -742,7 +741,7 @@ so they may return `500`); the browser stream across a token expiry.
 **T.M. Abdul Rasheed** · backend-focused software engineer
 
 GitHub: [
-T.M.Abdul Rasheed](https://github.com/tahataha5086-sys) · Email: abdulrasheedtm.dev@gmail.com
+T.M.Abdul Rasheed](https://github.com/tahataha5086-sys) · Email: tahataha5086@gmail.com
 
 Argus is the third of three portfolio projects: EduNexus (a multi-tenant MERN system with roles), Strongroom (a banking
 backend where money must not move twice) and Argus (real-time decisions and measurable detection quality).
