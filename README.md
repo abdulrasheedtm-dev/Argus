@@ -741,7 +741,7 @@ so they may return `500`); the browser stream across a token expiry.
 **T.M. Abdul Rasheed** · backend-focused software engineer
 
 GitHub: [
-T.M.Abdul Rasheed](https://github.com/tahataha5086-sys) · Email: abdulrasheedtm.dev@gmail.com
+T.M.Abdul Rasheed](https://github.com/abdulrasheedtm-dev) · Email: abdulrasheedtm.dev@gmail.com
 
 Argus is the third of three portfolio projects: EduNexus (a multi-tenant MERN system with roles), Strongroom (a banking
 backend where money must not move twice) and Argus (real-time decisions and measurable detection quality).
