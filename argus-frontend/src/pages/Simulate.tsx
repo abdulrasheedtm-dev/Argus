@@ -64,13 +64,10 @@ export function Simulate() {
         touched.current.delete(t);
     }
 
-    // Fill each scenario with sensible values the first time it is shown, and again once the live rule thresholds arrive.
     useEffect(() => {
         if (!touched.current.has(type)) applyFresh(type);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [type, cfgLoad.data]);
 
-    // Poll the simulator while this page is open.
     useEffect(() => {
         if (!allowed) return;
         let alive = true;
@@ -87,7 +84,6 @@ export function Simulate() {
     const running = status === 'RUNNING';
     const info = describe(type, cfgs, thresholds.review, thresholds.block);
 
-    // Decisions from this run: same sender (and recipient when the scenario fixes it), since it started.
     const runEvents = useMemo(() => {
         if (!run) return [];
         const b = run.body as Record<string, unknown>;
